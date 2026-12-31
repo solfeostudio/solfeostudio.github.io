@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.solfeostudio.app",
+      "sha256_cert_fingerprints": [
+        "90:D2:ED:48:89:69:32:50:B9:D8:B8:DB:6E:CF:13:33:7B:59:71:F6:A2:15:3B:86:1B:E5:E7:7A:63:C2:07:8D"
+      ]
+    }
+  }
+]

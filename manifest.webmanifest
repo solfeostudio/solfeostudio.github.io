@@ -1,6 +1,6 @@
 {
-  "name": "Open Solfeo Studio",
-  "short_name": "Open Solfeo Studio",
+  "name": "Solfeo Studio",
+  "short_name": "SolfeoStudio",
   "description": "Entrenamiento auditivo, lectura a primera vista, escalas, arpegios, ritmos y espectrograma vocal en tiempo real.",
   "start_url": "./index.html",
   "display": "standalone",

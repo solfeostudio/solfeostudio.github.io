@@ -3,9 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="i18nPageTitle">Open Solfeo Studio v5 — Lectura, escalas, arpegios, ritmos y espectrograma vocal</title>
+    <title id="i18nPageTitle">Solfeo Studio — Lectura, escalas, arpegios, ritmos y espectrograma vocal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Music&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#090b10">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.error('Error al registrar el service worker:', err);
+                });
+            });
+        }
+    </script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -101,17 +114,6 @@
         }
 
     </style>
-    <meta name="theme-color" content="#090b10">
-    <meta name="mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/svg+xml" href="icon.svg">
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
-    </script>
 </head>
 <body class="bg-studio-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-amber-500/30 selection:text-amber-200">
 
@@ -129,9 +131,8 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-lg tracking-tight text-white leading-none">Open Solfeo Studio</h1>
-                        <span class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">v5</span>
-                    </div>
+                        <h1 class="font-bold text-lg tracking-tight text-white leading-none">Solfeo Studio</h1>
+                        </div>
                     <p class="text-xs text-slate-400 mt-0.5">Lectura, escalas, arpegios, ritmos y espectrograma vocal</p>
                 </div>
             </div>
@@ -139,7 +140,7 @@
             <!-- Selector de Modo Principal (Tabs) -->
             <nav class="flex flex-wrap items-center bg-studio-950 p-1 rounded-xl border border-slate-800 gap-1" aria-label="Modos de entrenamiento">
                 <button id="tabModeReading" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-studio-950 shadow cursor-pointer">
-                    1. Lectura (4)
+                    1. Lectura
                 </button>
                 <button id="tabModeScales" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white cursor-pointer">
                     2. Escalas
@@ -168,14 +169,18 @@
                     <span>⚙️</span>
                     <span id="activeClefBadge">Ajustes</span>
                 </button>
-                <div class="flex items-center gap-1.5 bg-studio-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+                <div class="flex items-center gap-1.5 bg-studio-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60" title="Aciertos (Global / Sección)">
                     <span class="text-[10px] text-slate-400 uppercase font-medium">Aciertos</span>
                     <span id="scoreDisplay" class="font-mono font-bold text-emerald-400 text-sm">0</span>
                 </div>
-                <div class="flex items-center gap-1.5 bg-studio-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+                <div class="flex items-center gap-1.5 bg-studio-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60" title="Racha actual / Mejor racha">
                     <span class="text-[10px] text-slate-400 uppercase font-medium">Racha</span>
                     <span id="streakDisplay" class="font-mono font-bold text-amber-400 text-sm">0</span>
+                    <span class="text-[10px] text-slate-500 font-mono">/<span id="bestStreakHeaderDisplay" class="text-cyan-400">0</span></span>
                 </div>
+                <button id="resetCountersBtn" type="button" class="px-2 py-1.5 rounded-lg bg-studio-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700/60 text-[11px] font-semibold cursor-pointer transition-all" title="Reiniciar contador de aciertos y rachas">
+                    ↺
+                </button>
             </div>
         </div>
     </header>
@@ -183,17 +188,70 @@
     <!-- MODAL GLOBAL DE AJUSTES (CLAVES, OCTAVACIÓN Y ENARMONÍA) -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-studio-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
                     <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                        <span>⚙️ Ajustes Globales de Lectura</span>
+                        <span>⚙️ Ajustes</span>
                     </h2>
                     <p class="text-xs text-slate-400 mt-0.5">Se aplican a todas las pestañas y al analizador en vivo</p>
                 </div>
-                <button id="closeSettingsModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold cursor-pointer">
-                    ✕ Cerrar
-                </button>
+                <div class="flex items-center gap-2">
+                    <div class="flex bg-studio-950 p-0.5 rounded-lg border border-slate-800 text-xs">
+                        <button id="settingsTabConfigBtn" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-studio-950 cursor-pointer">Ajustes</button>
+                        <button id="settingsTabStatsBtn" type="button" class="px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white cursor-pointer">📊 Estadísticas</button>
+                    </div>
+                    <button id="closeSettingsModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold cursor-pointer">
+                        ✕ Cerrar
+                    </button>
+                </div>
             </div>
+
+            <!-- PESTAÑA DE ESTADÍSTICAS -->
+            <div id="settingsStatsPanel" class="hidden space-y-4">
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-studio-950/90 border border-slate-800 rounded-xl p-3">
+                        <span class="text-[10px] uppercase text-slate-400 block">Aciertos Globales</span>
+                        <span id="statGlobalHits" class="font-mono font-bold text-xl text-emerald-400">0</span>
+                    </div>
+                    <div class="bg-studio-950/90 border border-slate-800 rounded-xl p-3">
+                        <span class="text-[10px] uppercase text-slate-400 block">Racha Global</span>
+                        <span id="statGlobalStreak" class="font-mono font-bold text-xl text-amber-400">0</span>
+                    </div>
+                    <div class="bg-studio-950/90 border border-slate-800 rounded-xl p-3">
+                        <span class="text-[10px] uppercase text-slate-400 block">Mejor Racha</span>
+                        <span id="statGlobalBestStreak" class="font-mono font-bold text-xl text-cyan-400">0</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Desglose por Sección (Local)</h3>
+                    <div class="overflow-x-auto bg-studio-950/80 border border-slate-800 rounded-xl">
+                        <table class="w-full text-xs text-left">
+                            <thead class="border-b border-slate-800 text-slate-400 text-[10px] uppercase">
+                                <tr>
+                                    <th class="px-3 py-2">Sección</th>
+                                    <th class="px-2 py-2 text-right">Aciertos</th>
+                                    <th class="px-2 py-2 text-right">Racha</th>
+                                    <th class="px-3 py-2 text-right">Mejor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statsSectionTableBody" class="divide-y divide-slate-800/70 font-mono"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Historial Diario (guardado en este dispositivo)</h3>
+                    <div id="statsDailyHistory" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                    <button id="statsResetCountersBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700 cursor-pointer">↺ Reiniciar contadores</button>
+                    <button id="statsClearHistoryBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-studio-800 hover:bg-rose-950/70 text-rose-300 border border-slate-700 cursor-pointer">🗑 Borrar historial</button>
+                </div>
+            </div>
+
+            <div id="settingsConfigPanel" class="space-y-5">
 
             <!-- Sección 4: Idioma de la Interfaz (10 idiomas, notas siempre Do-Re-Mi) -->
             <div class="space-y-2.5">
@@ -293,18 +351,62 @@
 
 
 
+            <!-- Sección 5: Sensibilidad de Micrófono (Noise Gate) y Tiempo de Análisis -->
+            <div class="space-y-3 border-t border-slate-800 pt-4">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">5. Micrófono (Noise Gate) y Validación de Notas</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-studio-950/80 p-3 rounded-xl border border-slate-800 flex flex-col gap-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <label for="noiseGateSlider" class="text-slate-300 font-semibold">Noise Gate (Sensibilidad):</label>
+                            <span id="noiseGateValueLabel" class="font-mono font-bold text-amber-300">0.011 (Estándar)</span>
+                        </div>
+                        <input type="range" id="noiseGateSlider" min="0.004" max="0.080" step="0.001" value="0.011" class="w-full accent-amber-500 cursor-pointer">
+                        <!-- Medidor en vivo para probar el Noise Gate mientras cantas -->
+                        <div class="space-y-1">
+                            <div class="relative h-3 bg-studio-800 rounded-full overflow-hidden border border-slate-700/80">
+                                <div id="ngLiveLevelBar" class="h-full bg-slate-500 transition-all duration-75 w-0"></div>
+                                <div id="ngThresholdMarker" class="absolute top-0 bottom-0 w-0.5 bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.9)] z-10" style="left: 9.2%;"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] font-mono">
+                                <span id="ngLiveStatusText" class="text-slate-400">Activa el micrófono para probar en vivo</span>
+                                <span id="ngLiveRmsText" class="text-slate-400">RMS: 0.000</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-snug">Sube este fader hasta que el ruido de fondo quede debajo de la línea amarilla y solo tu voz la supere (verde).</p>
+                    </div>
+
+                    <div class="bg-studio-950/80 p-3 rounded-xl border border-slate-800 flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <label for="holdDurationSlider" class="text-slate-300 font-semibold">Tiempo de análisis:</label>
+                            <div class="flex items-center gap-1.5">
+                                <span id="holdDurationValueLabel" class="font-mono font-bold text-emerald-300">1.0 s</span>
+                                <button id="manualModeToggleBtn" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700 cursor-pointer transition-all" title="En Modo Manual la nota no se valida hasta apretar Espacio o Tap">
+                                    Modo Manual: OFF
+                                </button>
+                            </div>
+                        </div>
+                        <input type="range" id="holdDurationSlider" min="0.2" max="5" step="0.1" value="1" class="w-full accent-emerald-500 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 leading-snug">Tiempo (0.2 a 5.0 seg) antes de validar. Activa <strong>Modo Manual</strong> para validar solo con Espacio/Tap en Lectura, Escalas y Arpegios.</p>
+                    </div>
+                </div>
+            </div>
+
+            </div> <!-- /#settingsConfigPanel -->
+
             <div class="flex justify-end pt-2 border-t border-slate-800">
                 <button id="saveCloseSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-studio-950 shadow cursor-pointer">
                     Listo
                 </button>
             </div>
 
-            <!-- Pie discreto de Contacto -->
-            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span id="i18nContactLabel" class="font-semibold text-slate-300">Contacto:</span>
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="https://instagram.com/juliantavela" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors">📷 @juliantavela</a>
-                    <a href="https://instagram.com/juliantavela" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors">📷 @juliantavela</a>
+            <!-- Pie discreto de Contacto y Versión -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2 text-[11px] text-slate-400">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span id="i18nContactLabel" class="font-semibold text-slate-300">Contacto:</span>
+                        <a href="https://instagram.com/juliantavela" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors">📷 @juliantavela</a>
+                    </div>
+                    <span class="font-mono text-[11px] text-slate-300 bg-studio-950/90 px-2 py-0.5 rounded-lg border border-slate-800">Versión: 1.22.21</span>
                 </div>
             </div>
         </div>
@@ -501,6 +603,9 @@
                             <button id="playCurrentBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-amber-300 border border-slate-700 transition-all cursor-pointer" title="Escuchar nota actual (Tecla R)" data-i18n-title="ttPlayCurrent">
                                 <span data-i18n="listenR">🔊 Escuchar (R)</span>
                             </button>
+                            <button id="manualValidateBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-studio-950 shadow transition-all cursor-pointer" title="Validar la nota actual (Espacio)">
+                                <span>✓ Validar (Espacio)</span>
+                            </button>
                             <div id="headerNextScaleGroup" class="hidden items-center gap-1.5">
                                 <select id="scaleNextModeSelect" class="bg-studio-800 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none cursor-pointer" title="Elegir qué cambia al pulsar Siguiente o Barra Espaciadora" data-i18n-title="ttScaleNextMode">
                                     <option value="both" selected data-i18n="scaleNextBoth">Cambiar: Todo</option>
@@ -508,7 +613,7 @@
                                     <option value="root_only" data-i18n="scaleNextRootOnly">Solo tónica (misma escala)</option>
                                 </select>
                                 <button id="headerNextScaleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-studio-950 shadow transition-all cursor-pointer" title="Cambiar según el modo elegido (Barra Espaciadora)" data-i18n-title="ttHeaderNextScale">
-                                    <span data-i18n="nextSpaceBtn">🎲 Siguiente (Espacio)</span>
+                                    <span data-i18n="nextSpaceBtn">🎲 Siguiente (Ctrl+→)</span>
                                 </button>
                             </div>
                             <button id="headerCaptureCreativeBtn" type="button" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-fuchsia-600 hover:bg-fuchsia-500 text-white shadow transition-all cursor-pointer" title="Fijar la nota que estás cantando en el pentagrama (Espacio)" data-i18n-title="ttCaptureCreative">
@@ -527,11 +632,11 @@
                     </div>
 
                     <!-- Badge de Estado en Vivo -->
-                    <div class="mb-2 flex items-center justify-between">
-                        <div id="feedbackBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition-all">
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-1.5 min-w-0">
+                        <div id="feedbackBadge" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition-all max-w-full truncate">
                             Activa el micrófono o usa el modo simulación para comenzar
                         </div>
-                        <span id="measureSummaryBadge" class="hidden text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"></span>
+                        <span id="measureSummaryBadge" class="hidden text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0"></span>
                     </div>
 
                     <!-- LIENZO SVG DEL PENTAGRAMA (Soporta Claves Sol, Sol 8vb, Fa y Do) -->
@@ -691,21 +796,42 @@
                 <section id="panelModeReading" class="bg-studio-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                         <div>
-                            <h3 class="text-base font-bold text-white">Configuración de Lectura (4 notas)</h3>
-                            <p class="text-xs text-slate-400">Elige el rango vocal y filtra qué notas entran en el sorteo</p>
+                            <h3 class="text-base font-bold text-white">Configuración de Lectura</h3>
+                            <p class="text-xs text-slate-400">Elige la cantidad de notas (1 a 16), el rango vocal y el filtro cromático</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <button id="repeatMeasureBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-slate-200 border border-slate-700 transition-all cursor-pointer">
                                 ↺ Repetir compás
                             </button>
                             <button id="newMeasureBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-studio-950 shadow transition-all cursor-pointer">
-                                🎲 Nuevo compás
+                                🎲 Nuevo compás (Ctrl+→)
                             </button>
                         </div>
                     </div>
 
-                    <!-- Selectores de Rango (Predeterminado: Do3/C4 a Do4/C5) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Selectores de Cantidad de Notas y Rango (Predeterminado: 4 notas, Do3/C4 a Do4/C5) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+                            <label for="readingNoteCountSelect" class="text-xs text-slate-400 font-medium">Notas:</label>
+                            <select id="readingNoteCountSelect" class="bg-studio-800 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer">
+                                <option value="1">1 nota</option>
+                                <option value="2">2 notas</option>
+                                <option value="3">3 notas</option>
+                                <option value="4" selected>4 notas</option>
+                                <option value="5">5 notas</option>
+                                <option value="6">6 notas</option>
+                                <option value="7">7 notas</option>
+                                <option value="8">8 notas</option>
+                                <option value="9">9 notas (5 + 4)</option>
+                                <option value="10">10 notas (5 + 5)</option>
+                                <option value="11">11 notas (6 + 5)</option>
+                                <option value="12">12 notas (6 + 6)</option>
+                                <option value="13">13 notas (7 + 6)</option>
+                                <option value="14">14 notas (7 + 7)</option>
+                                <option value="15">15 notas (8 + 7)</option>
+                                <option value="16">16 notas (8 + 8)</option>
+                            </select>
+                        </div>
                         <div class="bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                             <label for="minRangeSelect" class="text-xs text-slate-400 font-medium">Nota mínima:</label>
                             <select id="minRangeSelect" class="bg-studio-800 text-slate-100 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer"></select>
@@ -719,7 +845,17 @@
                     <!-- Filtro Cromático de 12 Notas + Presets de Escalas -->
                     <div class="space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-semibold text-slate-300">Notas habilitadas (clic para activar/desactivar):</span>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="text-xs font-semibold text-slate-300">Notas habilitadas (clic para activar/desactivar):</span>
+                                <label class="flex items-center gap-1.5 text-[11px] text-amber-300 cursor-pointer select-none">
+                                    <input type="checkbox" id="readingRandomEnhToggle" class="accent-amber-500 rounded cursor-pointer">
+                                    <span>Enarmonía aleatoria (♯/♭)</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 text-[11px] text-cyan-300 cursor-pointer select-none">
+                                    <input type="checkbox" id="readingDoubleAccToggle" class="accent-cyan-400 rounded cursor-pointer">
+                                    <span>Dobles 𝄪 / 𝄫</span>
+                                </label>
+                            </div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <button type="button" data-preset="major" class="preset-btn px-2 py-1 rounded-md text-[11px] font-medium bg-studio-800 hover:bg-studio-700 text-amber-300 border border-slate-700 cursor-pointer">Mayor (Do)</button>
                                 <button type="button" data-preset="naturalMinor" class="preset-btn px-2 py-1 rounded-md text-[11px] font-medium bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700 cursor-pointer">Menor Nat.</button>
@@ -943,14 +1079,17 @@
                             </div>
                         </div>
                         <div class="bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5 sm:col-span-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <label class="flex items-center gap-2 text-xs text-slate-200 font-semibold cursor-pointer select-none">
-                                    <input id="stabilityProgTolToggle" type="checkbox" class="accent-emerald-400 w-4 h-4 rounded cursor-pointer">
-                                    <span>📈 Tolerancia progresiva</span>
-                                </label>
-                                <span id="stabilityProgTolBadge" class="font-mono text-[11px] font-bold text-slate-400">OFF</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="stabilityManualTolSelect" class="text-xs text-slate-200 font-semibold">🎚️ Nivel de tolerancia vocal (manual):</label>
+                                <select id="stabilityManualTolSelect" class="bg-studio-800 text-emerald-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer">
+                                    <option value="50">Fácil — Iniciación (±50 cents)</option>
+                                    <option value="35" selected>Normal — Estudio (±35 cents)</option>
+                                    <option value="20">Intermedio — Precisión (±20 cents)</option>
+                                    <option value="12">Avanzado — Canto lírico/coral (±12 cents)</option>
+                                    <option value="8">Difícil — Virtuosismo / Afinación pura (±8 cents)</option>
+                                </select>
                             </div>
-                            <p class="text-[11px] text-slate-400">Endurece automáticamente la tolerancia al cumplir metas seguidas: ±35c → ±20c → ±12c → ±8c.</p>
+                            <p class="text-[11px] text-slate-400">Elige manualmente el nivel de exigencia técnica para sostener la nota sin cambios automáticos.</p>
                         </div>
 
                         
@@ -965,7 +1104,7 @@
                                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                                 <span>Entrenador de Arpegios</span>
                             </h3>
-                            <p class="text-xs text-slate-400">Usa <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">← →</kbd> para moverte, <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">↑ ↓</kbd> para octavar, <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">R</kbd> para escuchar y <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">Espacio</kbd> para avanzar.</p>
+                            <p class="text-xs text-slate-400">Usa <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">← →</kbd> para moverte, <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">↑ ↓</kbd> para octavar, <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">R</kbd> para escuchar y <kbd class="px-1 py-0.5 bg-studio-800 border border-slate-700 rounded text-slate-200 font-mono">Ctrl+→</kbd> para avanzar.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button id="playArpeggioBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-amber-300 border border-slate-700 cursor-pointer">
@@ -1241,7 +1380,7 @@
 
     <!-- FOOTER -->
     <footer class="border-t border-slate-800/60 py-3.5 text-center text-xs text-slate-500">
-        <span id="i18nFooterText">Open Solfeo Studio v5 • Lectura, escalas, arpegios, ritmos y espectrograma vocal</span>
+        <span id="i18nFooterText">Solfeo Studio • Lectura, escalas, arpegios, ritmos y espectrograma vocal</span>
         <span aria-hidden="true"> · </span>
         <a href="./privacy-policy.html" class="hover:text-amber-300 transition-colors">Privacy / Privacidad</a>
     </footer>
@@ -1485,14 +1624,36 @@
             rafId: null,
 
             // Seguimiento de sostenimiento de nota (Acierto vs Error)
+            noiseGateThreshold: 0.011,
+            noteCooldownMs: 500,
+            noteCooldownUntil: 0,
             holdCorrectStart: null,
             holdWrongStart: null,
-            holdCorrectRequiredMs: 450,
-            holdWrongRequiredMs: 750,
+            holdCorrectRequiredMs: 1000,
+            holdWrongRequiredMs: 1500,
+            manualValidationMode: false,
+            bestStreak: 0,
+            exerciseHistory: { reading: [], scales: [], arpeggios: [], rhythm: [] },
+            exerciseHistoryIdx: { reading: -1, scales: -1, arpeggios: -1, rhythm: -1 },
+            stats: {
+                global: { hits: 0, streak: 0, bestStreak: 0 },
+                sections: {
+                    reading:   { label: '1. Lectura',     hits: 0, streak: 0, bestStreak: 0 },
+                    scales:    { label: '2. Escalas',     hits: 0, streak: 0, bestStreak: 0 },
+                    arpeggios: { label: '3. Arpegios',    hits: 0, streak: 0, bestStreak: 0 },
+                    creative:  { label: '4. Creativo',    hits: 0, streak: 0, bestStreak: 0 },
+                    stability: { label: '5. Estabilidad', hits: 0, streak: 0, bestStreak: 0 },
+                    rhythm:    { label: '6. Ritmos',      hits: 0, streak: 0, bestStreak: 0 }
+                },
+                daily: {}
+            },
             lastDetectedMidiFloat: null,
             currentSungMidiRounded: null,
 
-            // Estado Modo 1: Lectura de 4 notas
+            // Estado Modo 1: Lectura (1 a 16 notas)
+            readingNoteCount: 4,
+            readingRandomEnharmonics: false,
+            readingAllowDoubleAcc: false,
             minMidi: 60, // Do3 (C4) por defecto
             maxMidi: 72, // Do4 (C5) por defecto
             enabledPitchClasses: new Set([0, 2, 4, 5, 7, 9, 11]),
@@ -1582,6 +1743,11 @@
         };
 
         rebuildAllNotes();
+        const IS_ANDROID_UI = /Android/i.test(navigator.userAgent || '');
+        const ANDROID_ACC_Y_OFFSET = IS_ANDROID_UI ? 5 : 0;
+        const ANDROID_C_CLEF_Y_OFFSET = IS_ANDROID_UI ? 8 : 0;
+        const ANDROID_F_CLEF_Y_OFFSET = IS_ANDROID_UI ? 11 : 0;
+
 
         /**
          * ============================================================================
@@ -1614,6 +1780,14 @@
             enharmonicControlsGrid: document.getElementById('enharmonicControlsGrid'),
             a4FreqInput: document.getElementById('a4FreqInput'),
             a4FreqSlider: document.getElementById('a4FreqSlider'),
+            noiseGateSlider: document.getElementById('noiseGateSlider'),
+            noiseGateValueLabel: document.getElementById('noiseGateValueLabel'),
+            ngLiveLevelBar: document.getElementById('ngLiveLevelBar'),
+            ngThresholdMarker: document.getElementById('ngThresholdMarker'),
+            ngLiveStatusText: document.getElementById('ngLiveStatusText'),
+            ngLiveRmsText: document.getElementById('ngLiveRmsText'),
+            holdDurationSlider: document.getElementById('holdDurationSlider'),
+            holdDurationValueLabel: document.getElementById('holdDurationValueLabel'),
 
             scoreDisplay: document.getElementById('scoreDisplay'),
             streakDisplay: document.getElementById('streakDisplay'),
@@ -1683,6 +1857,7 @@
             micRmsText: document.getElementById('micRmsText'),
 
             // Controles Modo 1 (Lectura)
+            readingNoteCountSelect: document.getElementById('readingNoteCountSelect'),
             repeatMeasureBtn: document.getElementById('repeatMeasureBtn'),
             newMeasureBtn: document.getElementById('newMeasureBtn'),
             minRangeSelect: document.getElementById('minRangeSelect'),
@@ -2039,7 +2214,8 @@
                 rms += val * val;
             }
             rms = Math.sqrt(rms / SIZE);
-            if (rms < 0.011) return { freq: -1, rms };
+            const gate = (state && typeof state.noiseGateThreshold === "number") ? state.noiseGateThreshold : 0.011;
+            if (rms < gate) return { freq: -1, rms };
 
             let r1 = 0, r2 = SIZE - 1;
             const thres = 0.2;
@@ -2093,6 +2269,21 @@
                 const rmsPct = Math.min(100, Math.round(rms * 380));
                 dom.micLevelBar.style.width = `${rmsPct}%`;
                 dom.micRmsText.textContent = `${rmsPct}%`;
+
+                // Medidor en vivo dentro de Ajustes para probar el Noise Gate
+                if (dom.ngLiveLevelBar && dom.ngLiveRmsText && dom.ngLiveStatusText) {
+                    const gate = state.noiseGateThreshold || 0.011;
+                    const maxScale = 0.080;
+                    const ngPct = Math.min(100, (rms / maxScale) * 100);
+                    const passes = rms >= gate;
+                    dom.ngLiveLevelBar.style.width = `${ngPct.toFixed(1)}%`;
+                    dom.ngLiveLevelBar.className = passes
+                        ? 'h-full bg-emerald-400 transition-all duration-75'
+                        : 'h-full bg-slate-500 transition-all duration-75';
+                    dom.ngLiveRmsText.textContent = `RMS: ${rms.toFixed(3)}`;
+                    dom.ngLiveStatusText.textContent = passes ? '● Captando señal' : '○ Filtrado (silencio)';
+                    dom.ngLiveStatusText.className = passes ? 'text-emerald-400 font-semibold' : 'text-slate-400';
+                }
 
                 if (freq > 0) {
                     const midiFloat = freqToMidiFloat(freq);
@@ -2289,6 +2480,12 @@
 
             // Modos 1, 2 y 4 (submodo practice): Evaluación secuencial
             if (state.isSequenceFinished || state.isPlayingScaleDemo) return;
+            if (performance.now() < (state.noteCooldownUntil || 0)) {
+                state.holdCorrectStart = null;
+                state.holdWrongStart = null;
+                dom.holdProgressBar.style.width = '0%';
+                return;
+            }
 
             const now = performance.now();
             const isScaleTempo = state.mode === 'scales' && state.scaleTempoActive;
@@ -2298,7 +2495,12 @@
                 state.holdWrongStart = null;
                 if (!state.holdCorrectStart) state.holdCorrectStart = now;
                 const elapsed = now - state.holdCorrectStart;
-                const required = isSimulated
+                if (state.manualValidationMode && ['reading', 'scales', 'arpeggios'].includes(state.mode)) {
+                dom.holdProgressBar.style.width = '100%';
+                dom.feedbackBadge.textContent = `Modo Manual: ${targetNote.nameEs} afinada — Pulsa Espacio/Tap para validar`;
+                return;
+            }
+            const required = isSimulated
                     ? 140
                     : isScaleTempo
                         ? Math.max(120, Math.min(480, beatMs * 0.45))
@@ -2356,13 +2558,12 @@
             dom.holdProgressBar.style.width = '0%';
 
             if (isCorrect) {
-                state.score++;
-                state.streak++;
+                recordStatEvent(state.mode, true);
                 playTone(item.note.freq, 0.55, item.note.midi);
                 dom.feedbackBadge.textContent = t('tunedOk').replace('{note}', item.note.nameEs);
                 dom.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all';
             } else {
-                state.streak = 0;
+                recordStatEvent(state.mode, false);
                 playErrorSound();
                 const sungNoteObj = state.currentSungMidiRounded !== null
                     ? getNoteByMidi(Math.max(28, Math.min(91, state.currentSungMidiRounded)))
@@ -2375,6 +2576,9 @@
 
             dom.scoreDisplay.textContent = state.score;
             dom.streakDisplay.textContent = state.streak;
+
+            // Cooldown de 0.5s tras validar una nota para evitar falsos positivos en la siguiente
+            state.noteCooldownUntil = performance.now() + (state.noteCooldownMs || 500);
 
             // Avanzar al siguiente paso o finalizar secuencia
             if (state.currentStepIndex < seq.length - 1) {
@@ -2609,21 +2813,9 @@
                     ? `✅ ¡Meta cumplida! (${state.stabilityGoalSec}.0 s)`
                     : `${state.currentSustainSec.toFixed(1)} / ${state.stabilityGoalSec}.0 s`;
                 if (!state.stabilityGoalCompleted && state.currentSustainSec >= state.stabilityGoalSec) {
-                    if (state.stabilityProgTolEnabled) {
-                        const tolTiers = [35, 20, 12, 8];
-                        state.stabilityGoalsStreak++;
-                        if (state.stabilityGoalsStreak % 2 === 0 && state.stabilityProgTolTier < tolTiers.length - 1) {
-                            state.stabilityProgTolTier++;
-                            state.toleranceCents = tolTiers[state.stabilityProgTolTier];
-                            const pBadge = document.getElementById('stabilityProgTolBadge');
-                            if (pBadge) pBadge.textContent = `±${state.toleranceCents}c (↑)`;
-                        }
-                    }
+// Tolerancia gestionada manualmente por stabilityManualTolSelect
                     state.stabilityGoalCompleted = true;
-                    state.score++;
-                    state.streak++;
-                    dom.scoreDisplay.textContent = state.score;
-                    dom.streakDisplay.textContent = state.streak;
+                    recordStatEvent('stability', true);
                 }
             }
 
@@ -2667,14 +2859,25 @@
 
             const notes = [];
             let lastMidi = null;
-            for (let i = 0; i < 4; i++) {
+            const count = Math.max(1, Math.min(16, state.readingNoteCount || 4));
+            for (let i = 0; i < count; i++) {
                 let candidates = pool;
                 if (pool.length > 1 && lastMidi !== null) {
                     candidates = pool.filter(n => n.midi !== lastMidi);
                 }
-                const picked = candidates[Math.floor(Math.random() * candidates.length)];
-                lastMidi = picked.midi;
-                notes.push({ note: picked, status: 'pending' });
+                const basePicked = candidates[Math.floor(Math.random() * candidates.length)];
+                lastMidi = basePicked.midi;
+                let noteObj = basePicked;
+                if (state.readingAllowDoubleAcc && Math.random() < 0.22) {
+                    const letterIdx = Math.floor(Math.random() * 7);
+                    const dblObj = buildDiatonicNoteObject(basePicked.midi, letterIdx);
+                    if (dblObj.accidental === '𝄪' || dblObj.accidental === '𝄫') {
+                        noteObj = dblObj;
+                    }
+                } else if (state.readingRandomEnharmonics && [1, 3, 6, 8, 10].includes(basePicked.pc)) {
+                    noteObj = buildNoteObjectWithSpelling(basePicked.midi, Math.random() < 0.5);
+                }
+                notes.push({ note: noteObj, status: 'pending' });
             }
 
             state.measureNotes = notes;
@@ -2714,13 +2917,22 @@
         }
 
         function getKeySignatureForScale(rootPc, scaleType) {
-            // Mapear la tónica al valor de armadura (-7 a +7) usando el relativo mayor cuando corresponda
+            // Mapear la tónica al valor de armadura (-7 a +7) usando el relativo mayor
+            // Priorizando bemoles para Mi♭ menor (6♭ en vez de 6♯) y La♭ menor (7♭ en vez de 5♯)
             const majorKsMap = {
                 0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 1: -5,
                 5: -1, 10: -2, 3: -3, 8: -4
             };
+            const isMinorFamily = (scaleType === 'naturalMinor' || scaleType === 'harmonicMinor' || scaleType === 'melodicMinor' || scaleType === 'pentatonicMinor');
+            if (isMinorFamily) {
+                if (rootPc === 3) return -6; // Mi♭ menor (relativo Sol♭ Mayor, 6♭)
+                if (rootPc === 8) return -7; // La♭ menor (relativo Do♭ Mayor, 7♭)
+                if (rootPc === 10) return -5; // Si♭ menor (relativo Re♭ Mayor, 5♭)
+                if (rootPc === 1) return 4;  // Do♯ menor (relativo Mi Mayor, 4♯)
+                if (rootPc === 6) return 3;  // Fa♯ menor (relativo La Mayor, 3♯)
+            }
             let equivalentMajorPc = rootPc;
-            if (scaleType === 'naturalMinor' || scaleType === 'harmonicMinor' || scaleType === 'melodicMinor' || scaleType === 'pentatonicMinor') {
+            if (isMinorFamily) {
                 equivalentMajorPc = (rootPc + 3) % 12;
             } else if (scaleType === 'dorian') {
                 equivalentMajorPc = (rootPc + 10) % 12;
@@ -2732,6 +2944,60 @@
                 equivalentMajorPc = (rootPc + 5) % 12;
             }
             return majorKsMap[equivalentMajorPc] ?? 0;
+        }
+
+        // Deletreo diatónico exacto (garantiza que Fa♯ Mayor escriba Mi♯ en lugar de Fa♮, Do♭ Mayor escriba Si♭/Do♭/Fa♭, etc.)
+        const DIATONIC_NAMES_ES = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+        const DIATONIC_NAMES_SCI = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        const DIATONIC_NAT_PC = [0, 2, 4, 5, 7, 9, 11];
+
+        function buildDiatonicNoteObject(midi, letterIdx) {
+            const clampedMidi = Math.max(28, Math.min(91, midi));
+            const pc = clampedMidi % 12;
+            const natPc = DIATONIC_NAT_PC[letterIdx];
+            let diff = (pc - natPc + 12) % 12;
+            if (diff > 6) diff -= 12; // rango [-5, +6], en la práctica -2..+2
+            let acc = '';
+            if (diff === 1) acc = '♯';
+            else if (diff === 2) acc = '𝄪';
+            else if (diff === -1) acc = '♭';
+            else if (diff === -2) acc = '𝄫';
+
+            const name = DIATONIC_NAMES_ES[letterIdx];
+            const sci = DIATONIC_NAMES_SCI[letterIdx];
+            // Calcular la octava escrita correspondiente a esa letra diatónica
+            const writtenMidiBase = clampedMidi - diff;
+            const octaveSci = Math.floor(writtenMidiBase / 12) - 1;
+            const octaveEs = octaveSci - 1;
+            const octaveDiffFromC4 = octaveSci - 4;
+            const stepFromC4 = (octaveDiffFromC4 * 7) + letterIdx;
+            const refA4 = (state && state.a4RefFreq) ? state.a4RefFreq : 440;
+            const freq = refA4 * Math.pow(2, (clampedMidi - 69) / 12);
+
+            return {
+                midi: clampedMidi,
+                pc,
+                nameEs: `${name}${acc}${octaveEs}`,
+                nameSci: `${sci}${acc}${octaveSci}`,
+                labelFull: `${name}${acc}${octaveEs} (${sci}${acc}${octaveSci})`,
+                accidental: acc,
+                isBlack: [1, 3, 6, 8, 10].includes(pc),
+                step: stepFromC4,
+                freq,
+                keyShortcut: KEY_SHORTCUTS[clampedMidi] || null
+            };
+        }
+
+        function getRootLetterIdx(rootPc, scaleType, useFlats) {
+            if (NATURAL_PITCH_CLASSES[rootPc]) return NATURAL_PITCH_CLASSES[rootPc].stepOffset;
+            // For black keys, respect key signature / scale family
+            const isMinorFamily = (scaleType === 'naturalMinor' || scaleType === 'harmonicMinor' || scaleType === 'melodicMinor' || scaleType === 'pentatonicMinor');
+            if (isMinorFamily) {
+                const map = { 1: 0, 3: 2, 6: 3, 8: 5, 10: 6 }; // Do♯, Mi♭, Fa♯, La♭, Si♭
+                if (map[rootPc] !== undefined) return map[rootPc];
+            }
+            const pair = ENHARMONIC_PAIRS.find(p => p.pc === rootPc);
+            return useFlats ? pair.flat.stepOffset : pair.sharp.stepOffset;
         }
 
         function getScaleMaxSpan(scaleType) {
@@ -2803,8 +3069,12 @@
                     ? false
                     : shouldScaleUseFlats(rootPc, state.scaleType);
 
+            const isSevenNoteScale = (scaleDef.intervals.length === 8);
+            const rootLetterIdx = getRootLetterIdx(rootPc, state.scaleType, useFlats);
             let seqItems = scaleDef.intervals.map((semitones, idx) => ({
-                note: buildNoteObjectWithSpelling(root + semitones, useFlats),
+                note: isSevenNoteScale
+                    ? buildDiatonicNoteObject(root + semitones, (rootLetterIdx + idx) % 7)
+                    : buildNoteObjectWithSpelling(root + semitones, useFlats),
                 degreeLabel: scaleDef.degrees ? scaleDef.degrees[idx] : String(idx + 1),
                 status: 'pending'
             }));
@@ -2940,12 +3210,12 @@
 
             // Cuenta de entrada configurable (0 a 8 clics)
             for (let b = 0; b < countInBeats; b++) {
-                const timerId = setTimeout(() => {
+                const t = setTimeout(() => {
                     playMetronomeClick(b === 0);
                     dom.feedbackBadge.textContent = t('countInPrompt').replace('{b}', b + 1).replace('{total}', countInBeats).replace('{bpm}', state.scaleBpm);
                     dom.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50 transition-all';
                 }, b * beatMs);
-                state.scaleDemoTimers.push(timerId);
+                state.scaleDemoTimers.push(t);
             }
 
             const finalizeStepOnBeatChange = (idxToCheck) => {
@@ -2975,7 +3245,7 @@
 
             const startOffsetMs = countInBeats * beatMs;
             state.scaleNotes.forEach((item, idx) => {
-                const timerId = setTimeout(() => {
+                const t = setTimeout(() => {
                     if (idx > 0) finalizeStepOnBeatChange(idx - 1);
                     playMetronomeClick(idx === 0);
                     if (state.scaleTempoGuide) {
@@ -2991,7 +3261,7 @@
                     dom.feedbackBadge.textContent = `🎤 A tempo (${state.scaleBpm} BPM): ${item.note.nameEs} (${idx + 1}/${state.scaleNotes.length})`;
                     dom.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all';
                 }, startOffsetMs + idx * beatMs);
-                state.scaleDemoTimers.push(timerId);
+                state.scaleDemoTimers.push(t);
             });
 
             const endTimer = setTimeout(() => {
@@ -3256,6 +3526,30 @@
             });
         }
 
+        // Tabla de reglas ortográficas de arpegios: separa altura/MIDI de grado/función diatónica
+        const ARP_SPELLING_RULES = {
+            major:     { intervals: [0, 4, 7, 12], degrees: [0, 2, 4, 0], label: 'Mayor' },
+            minor:     { intervals: [0, 3, 7, 12], degrees: [0, 2, 4, 0], label: 'menor' },
+            dim:       { intervals: [0, 3, 6, 12], degrees: [0, 2, 4, 0], label: 'disminuido' },
+            aug:       { intervals: [0, 4, 8, 12], degrees: [0, 2, 4, 0], label: 'aumentado' },
+            maj7:      { intervals: [0, 4, 7, 11], degrees: [0, 2, 4, 6], label: 'Maj7' },
+            dom7:      { intervals: [0, 4, 7, 10], degrees: [0, 2, 4, 6], label: '7' },
+            min7:      { intervals: [0, 3, 7, 10], degrees: [0, 2, 4, 6], label: 'm7' },
+            half_dim7: { intervals: [0, 3, 6, 10], degrees: [0, 2, 4, 6], label: 'm7♭5' },
+            dim7:      { intervals: [0, 3, 6, 9],  degrees: [0, 2, 4, 6], label: 'dim7' }
+        };
+
+        function getArpRootLetterIdx(rootPc, quality, keyPc, isFreeOrCustom) {
+            if (quality === 'dim7' && rootPc === 8) return 5; // La♭ dim7 -> La♭, Do♭, Mi♭, Sol𝄫
+            if (NATURAL_PITCH_CLASSES[rootPc]) return NATURAL_PITCH_CLASSES[rootPc].stepOffset;
+            if (!isFreeOrCustom && shouldScaleUseFlats(keyPc, 'major')) {
+                const pair = ENHARMONIC_PAIRS.find(p => p.pc === rootPc);
+                return pair ? pair.flat.stepOffset : 0;
+            }
+            const pair = ENHARMONIC_PAIRS.find(p => p.pc === rootPc);
+            return pair ? pair.sharp.stepOffset : 0;
+        }
+
         function buildArpeggioSequence() {
             stopScaleDemoPlayback();
             const isFree = state.arpProgressionMode === 'random_free';
@@ -3273,68 +3567,56 @@
                 : (60 + ((rootPc - 0 + 12) % 12 > 7 ? rootPc - 12 : rootPc));
             const baseMidi = Math.max(28, Math.min(79, rawBaseMidi + (state.arpOctaveShift || 0)));
 
-            // Sincronizar la armadura de clave con la tonalidad del arpegio si el candado está abierto
             if (!isFree && !isCustom && !state.lockKeySignature) {
                 state.keySignature = getKeySignatureForScale(state.arpKeyPc, 'major');
                 if (dom.keySigSelect) dom.keySigSelect.value = String(state.keySignature);
             }
 
-            let intervals = [0, 4, 7, 12];
-            let chordLabel = 'Mayor';
+            let chosenQuality = 'major';
             const d = state.arpDegreeIdx;
-            const typeMap = {
-                major: { intervals: [0, 4, 7, 12], label: 'Mayor' },
-                minor: { intervals: [0, 3, 7, 12], label: 'menor' },
-                dim: { intervals: [0, 3, 6, 12], label: 'disminuido' },
-                aug: { intervals: [0, 4, 8, 12], label: 'aumentado' },
-                maj7: { intervals: [0, 4, 7, 11], label: 'Maj7' },
-                dom7: { intervals: [0, 4, 7, 10], label: '7' },
-                min7: { intervals: [0, 3, 7, 10], label: 'm7' },
-                half_dim7: { intervals: [0, 3, 6, 10], label: 'm7♭5' },
-                dim7: { intervals: [0, 3, 6, 9], label: 'dim7' }
-            };
 
-            if (isCustom && customEntry && typeMap[customEntry.quality]) {
-                intervals = typeMap[customEntry.quality].intervals;
-                chordLabel = typeMap[customEntry.quality].label;
-            } else
-
-            if (state.arpChordType === 'diatonic_triad') {
+            if (isCustom && customEntry && ARP_SPELLING_RULES[customEntry.quality]) {
+                chosenQuality = customEntry.quality;
+            } else if (state.arpChordType === 'diatonic_triad') {
                 if (isFree) {
-                    const pick = ['major', 'minor', 'dim', 'aug'][Math.floor(Math.random() * 4)];
-                    intervals = typeMap[pick].intervals;
-                    chordLabel = typeMap[pick].label;
-                } else if (d === 0 || d === 3 || d === 4) { intervals = [0, 4, 7, 12]; chordLabel = 'Mayor'; }
-                else if (d === 6) { intervals = [0, 3, 6, 12]; chordLabel = 'disminuido'; }
-                else { intervals = [0, 3, 7, 12]; chordLabel = 'menor'; }
+                    const picks = ['major', 'minor', 'dim', 'aug'];
+                    chosenQuality = picks[Math.floor(Math.random() * picks.length)];
+                } else if (d === 0 || d === 3 || d === 4) chosenQuality = 'major';
+                else if (d === 6) chosenQuality = 'dim';
+                else chosenQuality = 'minor';
             } else if (state.arpChordType === 'diatonic_7th') {
                 if (isFree) {
-                    const pick = ['maj7', 'dom7', 'min7', 'half_dim7'][Math.floor(Math.random() * 4)];
-                    intervals = typeMap[pick].intervals;
-                    chordLabel = typeMap[pick].label;
-                } else if (d === 0 || d === 3) { intervals = [0, 4, 7, 11]; chordLabel = 'Maj7'; }
-                else if (d === 4) { intervals = [0, 4, 7, 10]; chordLabel = '7 (dom)'; }
-                else if (d === 6) { intervals = [0, 3, 6, 10]; chordLabel = 'm7♭5'; }
-                else { intervals = [0, 3, 7, 10]; chordLabel = 'm7'; }
+                    const picks = ['maj7', 'dom7', 'min7', 'half_dim7'];
+                    chosenQuality = picks[Math.floor(Math.random() * picks.length)];
+                } else if (d === 0 || d === 3) chosenQuality = 'maj7';
+                else if (d === 4) chosenQuality = 'dom7';
+                else if (d === 6) chosenQuality = 'half_dim7';
+                else chosenQuality = 'min7';
             } else if (state.arpChordType === 'free_any') {
-                const keys = Object.keys(typeMap);
-                const pick = keys[Math.floor(Math.random() * keys.length)];
-                intervals = typeMap[pick].intervals;
-                chordLabel = typeMap[pick].label;
-            } else if (typeMap[state.arpChordType]) {
-                intervals = typeMap[state.arpChordType].intervals;
-                chordLabel = typeMap[state.arpChordType].label;
+                const keys = Object.keys(ARP_SPELLING_RULES);
+                chosenQuality = keys[Math.floor(Math.random() * keys.length)];
+            } else if (ARP_SPELLING_RULES[state.arpChordType]) {
+                chosenQuality = state.arpChordType;
             }
 
-            let midis = intervals.map(i => baseMidi + i);
+            const rule = ARP_SPELLING_RULES[chosenQuality] || ARP_SPELLING_RULES.major;
+            const rootLetterIdx = getArpRootLetterIdx(rootPc, chosenQuality, state.arpKeyPc, isFree || isCustom);
+
+            let chordEntries = rule.intervals.map((iv, idx) => ({
+                midi: baseMidi + iv,
+                letterIdx: (rootLetterIdx + (rule.degrees[idx] ?? 0)) % 7
+            }));
+
             if (state.arpPattern === 'up_down') {
-                midis = [...midis, ...[...midis].reverse().slice(1)];
+                chordEntries = [...chordEntries, ...[...chordEntries].reverse().slice(1)];
             } else if (state.arpPattern === 'down') {
-                midis = [...midis].reverse();
+                chordEntries = [...chordEntries].reverse();
             }
 
-            const useFlatsArp = state.keySignature < 0 ? true : (state.keySignature > 0 ? false : shouldScaleUseFlats(state.arpKeyPc, 'major'));
-            state.arpNotes = midis.map(m => ({ note: buildNoteObjectWithSpelling(m, useFlatsArp), status: 'pending' }));
+            state.arpNotes = chordEntries.map(entry => ({
+                note: buildDiatonicNoteObject(entry.midi, entry.letterIdx),
+                status: 'pending'
+            }));
             state.currentStepIndex = 0;
             state.isSequenceFinished = false;
             state.holdCorrectStart = null;
@@ -3342,13 +3624,13 @@
             dom.holdProgressBar.style.width = '0%';
             dom.measureSummaryBadge.classList.add('hidden');
 
-            const rootNoteName = getNoteByMidi(baseMidi).nameEs.replace(/[0-9]/g, '');
+            const rootNoteName = buildDiatonicNoteObject(baseMidi, rootLetterIdx).nameEs.replace(/[0-9♯♭𝄪𝄫]/g, '');
             if (dom.arpCurrentLabel) {
                 dom.arpCurrentLabel.textContent = isCustom
-                    ? `Prog. ${state.arpCustomProgPos + 1}/${Math.max(1, state.arpCustomProg.length)} • ${rootNoteName} ${chordLabel}`
+                    ? `Prog. ${state.arpCustomProgPos + 1}/${Math.max(1, state.arpCustomProg.length)} • ${rootNoteName} ${rule.label}`
                     : isFree
-                        ? `Libre • ${rootNoteName} ${chordLabel}`
-                        : `${ROMAN_DIATONIC[d]} • ${rootNoteName} ${chordLabel}`;
+                        ? `Libre • ${rootNoteName} ${rule.label}`
+                        : `${ROMAN_DIATONIC[d]} • ${rootNoteName} ${rule.label}`;
             }
             if (dom.arpKeyStatusText) {
                 dom.arpKeyStatusText.textContent = (isFree || isCustom)
@@ -3405,7 +3687,7 @@
             stopScaleDemoPlayback();
             state.isPlayingScaleDemo = true;
             state.arpNotes.forEach((item, idx) => {
-                const timerId = setTimeout(() => {
+                const t = setTimeout(() => {
                     state.currentStepIndex = idx;
                     renderStaff();
                     playTone(item.note.freq, 0.48, item.note.midi);
@@ -3418,7 +3700,7 @@
                         state.scaleDemoTimers.push(endT);
                     }
                 }, idx * 450);
-                state.scaleDemoTimers.push(timerId);
+                state.scaleDemoTimers.push(t);
             });
         }
 
@@ -3625,13 +3907,13 @@
 
             // Cuenta de entrada configurable (0 a 8 clics)
             for (let b = 0; b < countInBeats; b++) {
-                const timerId = setTimeout(() => {
+                const t = setTimeout(() => {
                     playMetronomeClick(b === 0);
                     if (dom.rhythmStatusText) {
                         dom.rhythmStatusText.textContent = t('rhythmCountIn').replace('{b}', b + 1).replace('{total}', countInBeats);
                     }
                 }, b * beatMs);
-                state.rhythmTimers.push(timerId);
+                state.rhythmTimers.push(t);
             }
 
             const patternStartOffsetMs = countInBeats * beatMs;
@@ -3648,19 +3930,19 @@
 
             // Clics de metrónomo durante el ejercicio
             for (let b = 0; b < totalBeats; b++) {
-                const timerId = setTimeout(() => {
+                const t = setTimeout(() => {
                     playMetronomeClick(b % beatsPer === 0);
                 }, patternStartOffsetMs + b * beatMs);
-                state.rhythmTimers.push(timerId);
+                state.rhythmTimers.push(t);
             }
 
             // Si es demo, reproducir cada figura
             if (isDemo) {
                 state.rhythmPattern.forEach(ev => {
-                    const timerId = setTimeout(() => {
+                    const t = setTimeout(() => {
                         playRhythmPercussion();
                     }, patternStartOffsetMs + ev.beatPos * beatMs);
-                    state.rhythmTimers.push(timerId);
+                    state.rhythmTimers.push(t);
                 });
             }
 
@@ -3675,6 +3957,8 @@
                         else ev.hitStatus = 'miss';
                     });
                     const pct = Math.round((pts / state.rhythmPattern.length) * 100);
+                    if (pct >= 100) recordStatEvent('rhythm', true);
+                    else if (pct < 80) recordStatEvent('rhythm', false);
                     if (dom.rhythmScoreText) dom.rhythmScoreText.textContent = `${pct}%`;
                     if (dom.rhythmStatusText) dom.rhythmStatusText.textContent = t('rhythmDone').replace('{pct}', pct);
                     renderRhythmTimeline();
@@ -3733,7 +4017,7 @@
             dom.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 transition-all';
 
             state.creativeNotes.forEach((item, idx) => {
-                const timerId = setTimeout(() => {
+                const t = setTimeout(() => {
                     state.currentStepIndex = idx;
                     renderStaff();
                     playTone(item.note.freq, 0.55, item.note.midi);
@@ -3748,7 +4032,7 @@
                         state.scaleDemoTimers.push(endT);
                     }
                 }, idx * 580);
-                state.scaleDemoTimers.push(timerId);
+                state.scaleDemoTimers.push(t);
             });
         }
 
@@ -4044,10 +4328,10 @@
                 }
             } else if (state.clefType === 'F') {
                 const fLineY = 152 - ((state.clefLine - 1) * 18);
-                clefsHtml += `<text x="44" y="${baseY + fLineY + 38}" font-size="84" font-family="serif" fill="#1c1917" style="user-select:none;">𝄢</text>`;
+                clefsHtml += `<text x="44" y="${baseY + fLineY + 38 + ANDROID_F_CLEF_Y_OFFSET}" font-size="84" font-family="serif" fill="#1c1917" style="user-select:none;">𝄢</text>`;
             } else {
                 const cLineY = 152 - ((state.clefLine - 1) * 18);
-                clefsHtml += `<text x="44" y="${baseY + cLineY + 30}" font-size="84" font-family="serif" fill="#1c1917" style="user-select:none;">𝄡</text>`;
+                clefsHtml += `<text x="44" y="${baseY + cLineY + 32 + ANDROID_C_CLEF_Y_OFFSET}" font-size="84" font-family="serif" fill="#1c1917" style="user-select:none;">𝄡</text>`;
             }
             // Zona interactiva invisible sobre la clave para clic y arrastre vertical
             clefsHtml += `<rect id="clefDragHandle" x="28" y="45" width="70" height="145" rx="8" fill="transparent" style="cursor:ns-resize;" title="Clic para elegir clave o arrastra arriba/abajo para cambiar de línea" />`;
@@ -4108,11 +4392,18 @@
 
             let html = '';
             const keySigStartX = state.clefType === 'C' ? 116 : (state.clefType === 'F' ? 112 : 108);
+            const ksSpacing = ks > 0 ? 22 : 20;
+            const foldKeySigStep = (rawStep) => {
+                let s = rawStep;
+                while (s > 9) s -= 7;
+                while (s < -1) s += 7;
+                return s;
+            };
             for (let i = 0; i < count; i++) {
-                const staffStep = stepsArr[i] + c4StepFromBottomLine;
+                const staffStep = foldKeySigStep(stepsArr[i] + c4StepFromBottomLine);
                 const y = stepToStaffY(staffStep);
-                const x = keySigStartX + i * 11.5;
-                html += `<text x="${x}" y="${y + 6}" font-size="16" font-weight="bold" fill="#1c1917" style="user-select:none;">${symbol}</text>`;
+                const x = keySigStartX + i * ksSpacing;
+                html += `<text x="${x}" y="${y + ANDROID_ACC_Y_OFFSET}" font-size="50" font-family="'Opus Std', 'Bravura', 'Noto Music', 'Segoe UI Symbol', serif" fill="#1c1917" style="user-select:none;">${symbol}</text>`;
             }
             dom.keySigLayer.innerHTML = html;
         }
@@ -4264,10 +4555,14 @@
             }
 
             const seq = getActiveSequence();
-            const isMultiSystem = state.mode === 'creative' && seq.length > 10;
+            const ksCount = Math.abs(state.keySignature || 0);
+            const isReadingSplit = state.mode === 'reading' && seq.length > 8;
+            const isScaleSplit = state.mode === 'scales' && (seq.length > 11 || (seq.length > 8 && ksCount >= 4));
+            const isCreativeSplit = state.mode === 'creative' && seq.length > 10;
+            const isMultiSystem = isReadingSplit || isScaleSplit || isCreativeSplit;
             const systemHeight = 200;
-            const notesPerSystem = 10;
-            const totalSystems = isMultiSystem ? Math.ceil(seq.length / notesPerSystem) : 1;
+            const notesPerSystem = (isReadingSplit || isScaleSplit) ? Math.ceil(seq.length / 2) : 10;
+            const totalSystems = isMultiSystem ? ((isReadingSplit || isScaleSplit) ? 2 : Math.ceil(seq.length / notesPerSystem)) : 1;
             const viewBoxH = isMultiSystem ? (60 + totalSystems * systemHeight) : 260;
 
             staffSvg.setAttribute('viewBox', `0 0 640 ${viewBoxH}`);
@@ -4306,8 +4601,19 @@
                 return;
             }
 
-            const startX = (state.clefType === 'C' ? 156 : (state.clefType === 'F' ? 152 : 144)) + Math.abs(state.keySignature || 0) * 10;
+            const startX = (state.clefType === 'C' ? 154 : (state.clefType === 'F' ? 150 : 144)) + Math.abs(state.keySignature || 0) * 23;
             const endX = 576;
+
+            const ksVal = state.keySignature || 0;
+            const sharpOrder = [3, 0, 4, 1, 5, 2, 6];
+            const flatOrder  = [6, 2, 5, 1, 4, 0, 3];
+            const getKeySigAccForStep = (stepVal) => {
+                const dIdx = ((stepVal % 7) + 7) % 7;
+                if (ksVal > 0 && sharpOrder.slice(0, ksVal).includes(dIdx)) return '♯';
+                if (ksVal < 0 && flatOrder.slice(0, Math.abs(ksVal)).includes(dIdx)) return '♭';
+                return '';
+            };
+            const sysAccMemory = new Map(); // sysIdx -> Map(pitchKey -> lastWrittenAcc)
 
             seq.forEach((item, idx) => {
                 const sysIdx = isMultiSystem ? Math.floor(idx / notesPerSystem) : 0;
@@ -4348,13 +4654,47 @@
                     svgChunk += `<line x1="${x - 16}" y1="${ly}" x2="${x + 16}" y2="${ly}" stroke="${color}" stroke-width="1.8" />`;
                 }
                 // Alteración según la armadura de clave (oculta las implícitas y agrega becuadro ♮ cuando corresponde)
-                const displayedAcc = getDisplayedAccidentalForKeySig(item.note);
+                const isTight = spacing > 0 && spacing < 38;
+                const noteRx = isTight ? 7.4 : 9;
+                const noteRy = isTight ? 5.6 : 6.8;
+                const accSize = isTight ? 34 : 44;
+                const accOffset = isTight ? 21.5 : 28.5;
+                let displayedAcc = getDisplayedAccidentalForKeySig(item.note);
+                if (!sysAccMemory.has(sysIdx)) sysAccMemory.set(sysIdx, new Map());
+                const sysMap = sysAccMemory.get(sysIdx);
+                const noteLetterIdx = ((item.note.step % 7) + 7) % 7;
+                const noteOctKey = `${Math.floor(item.note.step / 7)}:${noteLetterIdx}`;
+                const ksAcc = getKeySigAccForStep(item.note.step);
+                const prevSysAcc = sysMap.get(noteOctKey);
+
+                if (state.mode === 'reading' || state.mode === 'scales' || state.mode === 'arpeggios' || state.mode === 'creative') {
+                    const effectiveAcc = item.note.accidental || '';
+                    if (prevSysAcc !== undefined) {
+                        // La nota ya apareció en este sistema: solo escribir alteración si cambia respecto al estado vigente
+                        if (effectiveAcc === prevSysAcc) {
+                            displayedAcc = '';
+                        } else {
+                            displayedAcc = effectiveAcc === '' ? '♮' : effectiveAcc;
+                            sysMap.set(noteOctKey, effectiveAcc);
+                        }
+                    } else {
+                        // Primera aparición de esta nota en el sistema: comparar contra la armadura de clave
+                        if (effectiveAcc === ksAcc) {
+                            displayedAcc = '';
+                        } else {
+                            displayedAcc = effectiveAcc === '' ? '♮' : effectiveAcc;
+                            sysMap.set(noteOctKey, effectiveAcc);
+                        }
+                    }
+                }
+
                 if (displayedAcc) {
-                    svgChunk += `<text x="${x - 21}" y="${y + 6}" font-size="19" font-weight="bold" fill="${color}">${displayedAcc}</text>`;
+                    const natShift = displayedAcc === '♮' ? -3 : 0;
+                    svgChunk += `<text x="${x - (accOffset + natShift)}" y="${y - 1 + ANDROID_ACC_Y_OFFSET}" font-size="${accSize}" font-family="'Opus Std', 'Bravura', 'Noto Music', 'Segoe UI Symbol', serif" fill="${color}">${displayedAcc}</text>`;
                 }
 
                 // Cabeza de nota (óvalo inclinado)
-                svgChunk += `<ellipse cx="${x}" cy="${y}" rx="9" ry="6.8" transform="rotate(-18 ${x} ${y})" fill="${color}" />`;
+                svgChunk += `<ellipse cx="${x}" cy="${y}" rx="${noteRx}" ry="${noteRy}" transform="rotate(-18 ${x} ${y})" fill="${color}" />`;
 
                 // Plica
                 if (step < 4) {
@@ -4382,7 +4722,7 @@
                     const idx = parseInt(groupEl.dataset.idx, 10);
                     const midi = parseInt(groupEl.dataset.midi, 10);
                     const freq = parseFloat(groupEl.dataset.freq);
-                    if (state.mode === 'scales' && !isNaN(idx) && state.scaleNotes[idx]) {
+                    if ((state.mode === 'scales' || state.mode === 'reading' || state.mode === 'arpeggios' || (state.mode === 'creative' && state.creativeSubmode === 'practice')) && !isNaN(idx)) {
                         stopScaleDemoPlayback();
                         state.currentStepIndex = idx;
                         state.isSequenceFinished = false;
@@ -4461,7 +4801,8 @@
                 : getDisplayedAccidentalForKeySig(noteObj);
             let html = buildLedgerLinesSvg(x, step, ghostColor);
             if (ghostAcc) {
-                html += `<text x="${x - 24}" y="${y + 6}" font-size="20" font-weight="bold" fill="${ghostColor}">${ghostAcc}</text>`;
+                const ghostX = ghostAcc === '♮' ? (x - 26.5) : (x - 29.5);
+                html += `<text x="${ghostX}" y="${y - 3 + ANDROID_ACC_Y_OFFSET}" font-size="40" font-family="'Opus Std', 'Bravura', 'Noto Music', 'Segoe UI Symbol', serif" font-weight="bold" fill="${ghostColor}">${ghostAcc}</text>`;
             }
             html += `<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="${ghostColor}" stroke-width="2.6" />`;
             html += `<circle cx="${x}" cy="${y}" r="3.5" fill="${ghostColor}" />`;
@@ -4642,6 +4983,9 @@
             if (newMode !== 'rhythm' && dom.playCurrentBtn) {
                 dom.playCurrentBtn.innerHTML = `<span>${t('listenR')}</span>`;
             }
+            if (typeof window.updateManualValidateBtnVisibility === 'function') {
+                window.updateManualValidateBtnVisibility();
+            }
             if (newMode === 'reading') {
                 state.scaleNotes = [];
                 state.arpNotes = [];
@@ -4734,18 +5078,7 @@
             state.tenorSuggestionShown = false;
             state.tenorLowOctaveFrames = 0;
             state.tenorHighOctaveFrames = 0;
-            // Si el usuario aún no configuró desplazamiento de voz y cambia a Clave de Fa, mostrar sugerencia útil
-            if (state.clefType === 'F' && state.voiceOctaveShift === 0 && dom.tenorSuggestionBanner) {
-                const titleEl = dom.tenorSuggestionBanner.querySelector('p.font-bold');
-                const descEl = dom.tenorSuggestionBanner.querySelector('p.text-xs');
-                if (titleEl) titleEl.textContent = 'Cambiaste a Clave de Fa';
-                if (descEl) descEl.innerHTML = 'Si te queda muy grave para cantar, puedes activar <strong>Octavar tu voz (+1 octava)</strong> o cambiarlo cuando quieras desde <strong>⚙️ Ajustes</strong>.';
-                if (dom.applyTenorSuggestionBtn) {
-                    dom.applyTenorSuggestionBtn.textContent = 'Octavar mi voz (+1 oct)';
-                    dom.applyTenorSuggestionBtn.dataset.shift = '12';
-                }
-                dom.tenorSuggestionBanner.classList.remove('hidden');
-            }
+
             // Calcular qué desplazamiento de octava (-24, -12, 0, +12, +24) centra mejor el rango actual en la 3ª línea (step = 4)
             const midMidi = Math.round((state.minMidi + state.maxMidi) / 2);
             const midNote = buildNoteObject(midMidi);
@@ -5038,10 +5371,36 @@
                 buildArpeggioSequence();
             });
         }
+        function shiftArpeggioOctaveInPlace(nextShift) {
+            const prevShift = state.arpOctaveShift || 0;
+            const delta = nextShift - prevShift;
+            state.arpOctaveShift = nextShift;
+            if (dom.arpOctaveShiftSelect) dom.arpOctaveShiftSelect.value = String(nextShift);
+
+            const isRandomChordMode = state.arpChordType === 'free_any' || state.arpProgressionMode === 'random_free';
+            if (isRandomChordMode && delta !== 0 && state.arpNotes.length > 0) {
+                state.arpNotes = state.arpNotes.map(item => {
+                    const newMidi = Math.max(28, Math.min(91, item.note.midi + delta));
+                    const letterIdx = ((item.note.step % 7) + 7) % 7;
+                    return {
+                        note: buildDiatonicNoteObject(newMidi, letterIdx),
+                        status: item.status
+                    };
+                });
+                state.holdCorrectStart = null;
+                state.holdWrongStart = null;
+                dom.holdProgressBar.style.width = '0%';
+                updateTargetHeaderUI();
+                renderStaff();
+                renderArpStepsUI();
+                return;
+            }
+            buildArpeggioSequence();
+        }
+
         if (dom.arpOctaveShiftSelect) {
             dom.arpOctaveShiftSelect.addEventListener('change', (e) => {
-                state.arpOctaveShift = parseInt(e.target.value, 10) || 0;
-                buildArpeggioSequence();
+                shiftArpeggioOctaveInPlace(parseInt(e.target.value, 10) || 0);
             });
         }
         if (dom.openArpProgModalBtn && dom.arpProgModal) {
@@ -5101,12 +5460,21 @@
 
             if (e.code === 'Space') {
                 e.preventDefault();
-                if (state.mode === 'scales') pickNextRandomScale();
-                else if (state.mode === 'arpeggios') advanceArpeggio();
-                else if (state.mode === 'rhythm') handleRhythmTap();
+                if (state.manualValidationMode && ['reading', 'scales', 'arpeggios'].includes(state.mode) && !state.isSequenceFinished) {
+                    const seq = getActiveSequence();
+                    const item = seq ? seq[state.currentStepIndex] : null;
+                    if (item && item.note) {
+                        const isTunedNow = state.currentSungMidiRounded !== null && (
+                            state.currentSungMidiRounded === item.note.midi ||
+                            (state.octaveFlexible && (state.currentSungMidiRounded % 12 === item.note.midi % 12))
+                        );
+                        handleStepResult(isTunedNow);
+                    }
+                    return;
+                }
+                if (state.mode === 'rhythm') handleRhythmTap();
                 else if (state.mode === 'stability') generateStabilityNote(false);
                 else if (state.mode === 'creative' && state.creativeSubmode === 'compose') captureCurrentSungNoteToCreative();
-                else if (state.mode === 'reading') generateRandomMeasure();
                 return;
             }
 
@@ -5140,9 +5508,7 @@
                     const nextShift = Math.min(12, (state.arpOctaveShift || 0) + 12);
                     const topMidi = state.arpNotes.length > 0 ? Math.max(...state.arpNotes.map(n => n.note.midi)) : 72;
                     if (nextShift !== state.arpOctaveShift && (topMidi + 12) <= bounds.maxMidi) {
-                        state.arpOctaveShift = nextShift;
-                        if (dom.arpOctaveShiftSelect) dom.arpOctaveShiftSelect.value = String(nextShift);
-                        buildArpeggioSequence();
+                        shiftArpeggioOctaveInPlace(nextShift);
                     }
                 } else if (e.code === 'ArrowDown') {
                     e.preventDefault();
@@ -5150,9 +5516,7 @@
                     const nextShift = Math.max(-24, (state.arpOctaveShift || 0) - 12);
                     const lowMidi = state.arpNotes.length > 0 ? Math.min(...state.arpNotes.map(n => n.note.midi)) : 60;
                     if (nextShift !== state.arpOctaveShift && (lowMidi - 12) >= bounds.minMidi) {
-                        state.arpOctaveShift = nextShift;
-                        if (dom.arpOctaveShiftSelect) dom.arpOctaveShiftSelect.value = String(nextShift);
-                        buildArpeggioSequence();
+                        shiftArpeggioOctaveInPlace(nextShift);
                     } else {
                         dom.feedbackBadge.textContent = t('arpLimitMsg');
                         dom.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-all';
@@ -5233,6 +5597,34 @@
                         const item = state.scaleNotes[state.currentStepIndex];
                         if (item && item.note) playTone(item.note.freq, 0.45, item.note.midi);
                     }
+                }
+                return;
+            }
+
+            if (state.mode === 'reading' || (state.mode === 'creative' && state.creativeSubmode === 'practice')) {
+                const seq = getActiveSequence();
+                if (e.code === 'ArrowLeft' && seq && seq.length > 0 && state.currentStepIndex > 0) {
+                    e.preventDefault();
+                    state.currentStepIndex--;
+                    state.isSequenceFinished = false;
+                    state.holdCorrectStart = null;
+                    state.holdWrongStart = null;
+                    dom.holdProgressBar.style.width = '0%';
+                    updateTargetHeaderUI();
+                    renderStaff();
+                    const item = seq[state.currentStepIndex];
+                    if (item && item.note) playTone(item.note.freq, 0.45, item.note.midi);
+                } else if (e.code === 'ArrowRight' && seq && seq.length > 0 && state.currentStepIndex < seq.length - 1) {
+                    e.preventDefault();
+                    state.currentStepIndex++;
+                    state.isSequenceFinished = false;
+                    state.holdCorrectStart = null;
+                    state.holdWrongStart = null;
+                    dom.holdProgressBar.style.width = '0%';
+                    updateTargetHeaderUI();
+                    renderStaff();
+                    const item = seq[state.currentStepIndex];
+                    if (item && item.note) playTone(item.note.freq, 0.45, item.note.midi);
                 }
             }
         });
@@ -5380,6 +5772,33 @@
                 btn.addEventListener('click', () => updateA4Freq(btn.dataset.a4));
             });
         }
+        if (dom.noiseGateSlider) {
+            const updateNgMarker = (val) => {
+                if (dom.ngThresholdMarker) {
+                    const pct = Math.max(0, Math.min(100, (val / 0.080) * 100));
+                    dom.ngThresholdMarker.style.left = `${pct.toFixed(1)}%`;
+                }
+            };
+            updateNgMarker(state.noiseGateThreshold || 0.011);
+            dom.noiseGateSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value) || 0.011;
+                state.noiseGateThreshold = val;
+                updateNgMarker(val);
+                if (dom.noiseGateValueLabel) {
+                    const desc = val <= 0.008 ? 'Alta' : (val <= 0.020 ? 'Estándar' : 'Ruidoso');
+                    dom.noiseGateValueLabel.textContent = `${val.toFixed(3)} (${desc})`;
+                }
+            });
+        }
+        if (dom.holdDurationSlider) {
+            dom.holdDurationSlider.addEventListener('input', (e) => {
+                const sec = Math.max(0.2, Math.min(5, parseFloat(e.target.value) || 1));
+                state.holdCorrectRequiredMs = sec * 1000;
+                if (dom.holdDurationValueLabel) {
+                    dom.holdDurationValueLabel.textContent = `${sec.toFixed(1)} s`;
+                }
+            });
+        }
 
         // ----------------------------------------------------------------------------
         // EVENTOS DE MICRÓFONO, SIMULACIÓN Y AFINACIÓN
@@ -5520,6 +5939,26 @@
         if (dom.repeatMeasureBtn) {
             dom.repeatMeasureBtn.addEventListener('click', () => repeatCurrentMeasure());
         }
+        const readingRandomEnhToggle = document.getElementById('readingRandomEnhToggle');
+        const readingDoubleAccToggle = document.getElementById('readingDoubleAccToggle');
+        if (readingRandomEnhToggle) {
+            readingRandomEnhToggle.addEventListener('change', (e) => {
+                state.readingRandomEnharmonics = e.target.checked;
+                generateRandomMeasure();
+            });
+        }
+        if (readingDoubleAccToggle) {
+            readingDoubleAccToggle.addEventListener('change', (e) => {
+                state.readingAllowDoubleAcc = e.target.checked;
+                generateRandomMeasure();
+            });
+        }
+        if (dom.readingNoteCountSelect) {
+            dom.readingNoteCountSelect.addEventListener('change', (e) => {
+                state.readingNoteCount = Math.max(1, Math.min(16, parseInt(e.target.value, 10) || 4));
+                generateRandomMeasure();
+            });
+        }
         if (dom.newMeasureBtn) {
             dom.newMeasureBtn.addEventListener('click', () => generateRandomMeasure());
         }
@@ -5592,7 +6031,7 @@
         const I18N_DICT = {
             es: {
                 subtitle: 'Lectura, escalas, arpegios, ritmos y espectrograma vocal',
-                tabReading: '1. Lectura (4)',
+                tabReading: '1. Lectura',
                 tabScales: '2. Escalas',
                 tabArpeggios: '3. Arpegios',
                 tabCreative: '4. Creativo',
@@ -5636,7 +6075,7 @@
                 listenR: '🔊 Escuchar (R)',
                 startPracticeT: '▶ Iniciar práctica (T)',
                 stopT: '⏹ Detener (T)',
-                newMeasure: '🎲 Nuevo compás',
+                newMeasure: '🎲 Nuevo compás (Ctrl+→)',
                 repeatMeasure: '↺ Repetir compás',
                 newPattern: '🎲 Nuevo patrón',
                 listen: '🔊 Escuchar',
@@ -5685,7 +6124,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Estricto (±20 cents)',
                 micDefaultName: 'Micrófono',
-                readingEyebrow: 'Compás de 4 notas • Nota {idx} de {total}',
+                readingEyebrow: 'Lectura • Nota {idx} de {total}',
                 listeningVoice: 'Escuchando tu voz... Canta la nota marcada',
                 specTitle: 'Trazo de Estabilidad de Altura (5 seg)',
                 specRange: '±50 cents • Centro = 0',
@@ -5712,7 +6151,7 @@
                 ksOptSharps: 'Sostenidos (♯)',
                 ksOptFlats: 'Bemoles (♭)',
                 ksAltUnit: 'alt.',
-                footerText: 'Open Solfeo Studio v5 • Lectura, escalas, arpegios, ritmos y espectrograma vocal',
+                footerText: 'Solfeo Studio • Lectura, escalas, arpegios, ritmos y espectrograma vocal',
                 simActiveMsg: 'Modo Simulación activo: toca el piano o las teclas para cantar',
                 simOffMsg: 'Modo Simulación desactivado',
                 micErrorTitle: 'No se pudo conectar con el micrófono',
@@ -5764,7 +6203,7 @@
                 octResetBtn: 'Volver a Normal (0)',
                 octDownBtn: 'Octavar mi voz (-1 oct)',
                 octUpBtn: 'Octavar mi voz (+1 oct)',
-                sustainingNote: 'Sosteniendo {note} ({cents} cents) • Presiona Espacio para cambiar',
+                sustainingNote: 'Sosteniendo {note} ({cents} cents)',
                 hintUp: 'Sube un poco ↑',
                 hintDown: 'Baja un poco ↓',
                 targetWithHint: 'Objetivo: {note} • {hint} ({cents} cents)',
@@ -5783,7 +6222,7 @@
                 countInPrompt: '⏱️ Prepárate... Cuenta {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: '¡Escala a tempo finalizada! ({ok}/{total} aciertos) • Pulsa T para repetir',
                 yourTurnScale: '¡Tu turno! Canta la escala nota por nota',
-                holdNotePrompt: 'Canta y sostén {note} • Presiona Espacio para cambiar',
+                holdNotePrompt: 'Canta y sostén {note}',
                 creativeCount: '{n} / {max} notas',
                 creativeFull: 'Ya completaste las {max} notas.',
                 creativeNeedNote: 'Canta una nota (o toca una tecla en modo simulación) antes de fijarla',
@@ -5805,7 +6244,7 @@
                 melodyStopped: 'Reproducción detenida.',
                 melodyPlaying: 'Reproduciendo tu melodía escrita... (pulsa R o el botón para frenar)',
                 creativeEmptyWarn: 'Primero graba al menos 1 nota cantando y presionando Espacio',
-                pageTitle: 'Open Solfeo Studio v5 — Lectura, escalas, arpegios, ritmos y espectrograma vocal',
+                pageTitle: 'Solfeo Studio — Lectura, escalas, arpegios, ritmos y espectrograma vocal',
                 simBannerBtn: 'Usar Teclado como Voz (Simulación)',
                 closeSimple: 'Cerrar',
                 octBannerDefaultTitle: 'Parece que estás cantando en otra octava',
@@ -5845,7 +6284,7 @@
                 scaleNextBoth: 'Cambiar: Todo',
                 scaleNextScaleOnly: 'Solo escala (misma tónica)',
                 scaleNextRootOnly: 'Solo tónica (misma escala)',
-                nextSpaceBtn: '🎲 Siguiente (Espacio)',
+                nextSpaceBtn: '🎲 Siguiente (Ctrl+→)',
                 fixNoteShort: '✍️ Fijar Nota',
                 skipBtn: '⏭ Saltar',
                 nextNoteSpaceBtn: '🎲 Siguiente Nota (Espacio)',
@@ -5927,7 +6366,7 @@
             },
             en: {
                 subtitle: 'Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
-                tabReading: '1. Reading (4)',
+                tabReading: '1. Reading',
                 tabScales: '2. Scales',
                 tabArpeggios: '3. Arpeggios',
                 tabCreative: '4. Creative',
@@ -6020,7 +6459,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -6047,7 +6486,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -6099,7 +6538,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -6118,7 +6557,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -6140,7 +6579,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -6262,7 +6701,7 @@
             },
             pt: {
                 subtitle: 'Leitura, escalas, arpejos, ritmos e espectrograma vocal',
-                tabReading: '1. Leitura (4)',
+                tabReading: '1. Leitura',
                 tabScales: '2. Escalas',
                 tabArpeggios: '3. Arpejos',
                 tabCreative: '4. Criativo',
@@ -6355,7 +6794,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -6382,7 +6821,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -6434,7 +6873,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -6453,7 +6892,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -6475,7 +6914,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -6597,7 +7036,7 @@
             },
             fr: {
                 subtitle: 'Lecture, gammes, arpèges, rythmes et spectrogramme vocal',
-                tabReading: '1. Lecture (4)',
+                tabReading: '1. Lecture',
                 tabScales: '2. Gammes',
                 tabArpeggios: '3. Arpèges',
                 tabCreative: '4. Créatif',
@@ -6690,7 +7129,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -6717,7 +7156,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -6769,7 +7208,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -6788,7 +7227,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -6810,7 +7249,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -6932,7 +7371,7 @@
             },
             it: {
                 subtitle: 'Lettura, scale, arpeggi, ritmi e spettrogramma vocale',
-                tabReading: '1. Lettura (4)',
+                tabReading: '1. Lettura',
                 tabScales: '2. Scale',
                 tabArpeggios: '3. Arpeggi',
                 tabCreative: '4. Creativo',
@@ -7025,7 +7464,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -7052,7 +7491,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -7104,7 +7543,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -7123,7 +7562,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -7145,7 +7584,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -7267,7 +7706,7 @@
             },
             de: {
                 subtitle: 'Blattlesen, Tonleitern, Arpeggien, Rhythmus & Spektrogramm',
-                tabReading: '1. Lesen (4)',
+                tabReading: '1. Lesen',
                 tabScales: '2. Tonleitern',
                 tabArpeggios: '3. Arpeggien',
                 tabCreative: '4. Kreativ',
@@ -7360,7 +7799,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -7387,7 +7826,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -7439,7 +7878,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -7458,7 +7897,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -7480,7 +7919,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -7602,7 +8041,7 @@
             },
             ja: {
                 subtitle: '視唱、音階、アルペジオ、リズム、ボーカルスペクトログラム',
-                tabReading: '1. 視唱 (4)',
+                tabReading: '1. 視唱',
                 tabScales: '2. 音階',
                 tabArpeggios: '3. アルペジオ',
                 tabCreative: '4. 作曲',
@@ -7695,7 +8134,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -7722,7 +8161,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -7774,7 +8213,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -7793,7 +8232,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -7815,7 +8254,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -7937,7 +8376,7 @@
             },
             zh: {
                 subtitle: '视唱、音阶、琶音、节奏与人声频谱分析',
-                tabReading: '1. 视唱 (4)',
+                tabReading: '1. 视唱',
                 tabScales: '2. 音阶',
                 tabArpeggios: '3. 琶音',
                 tabCreative: '4. 创作',
@@ -8030,7 +8469,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -8057,7 +8496,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -8109,7 +8548,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -8128,7 +8567,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -8150,7 +8589,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -8272,7 +8711,7 @@
             },
             ko: {
                 subtitle: '시창, 음계, 아르페지오, 리듬 및 보컬 스펙트로그램',
-                tabReading: '1. 시창 (4)',
+                tabReading: '1. 시창',
                 tabScales: '2. 음계',
                 tabArpeggios: '3. 아르페지오',
                 tabCreative: '4. 창작',
@@ -8365,7 +8804,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -8392,7 +8831,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -8444,7 +8883,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -8463,7 +8902,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -8485,7 +8924,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -8607,7 +9046,7 @@
             },
             tr: {
                 subtitle: 'Deşifre, gamlar, arpejler, ritim ve vokal spektrogram',
-                tabReading: '1. Okuma (4)',
+                tabReading: '1. Okuma',
                 tabScales: '2. Gamlar',
                 tabArpeggios: '3. Arpejler',
                 tabCreative: '4. Yaratıcı',
@@ -8700,7 +9139,7 @@
                 tolNormal: 'Normal (±35 cents)',
                 tolStrict: 'Strict (±20 cents)',
                 micDefaultName: 'Microphone',
-                readingEyebrow: '4-note measure • Note {idx} of {total}',
+                readingEyebrow: 'Reading • Note {idx} of {total}',
                 listeningVoice: 'Listening to your voice... Sing the highlighted note',
                 specTitle: 'Pitch Stability Trace (5 sec)',
                 specRange: '±50 cents • Center = 0',
@@ -8727,7 +9166,7 @@
                 ksOptSharps: 'Sharps (♯)',
                 ksOptFlats: 'Flats (♭)',
                 ksAltUnit: 'acc.',
-                footerText: 'Open Solfeo Studio v5 • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                footerText: 'Solfeo Studio • Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simActiveMsg: 'Simulation mode active: tap the piano to sing',
                 simOffMsg: 'Simulation mode disabled',
                 micErrorTitle: 'Could not connect to microphone',
@@ -8779,7 +9218,7 @@
                 octResetBtn: 'Return to Normal (0)',
                 octDownBtn: 'Shift voice (-1 oct)',
                 octUpBtn: 'Shift voice (+1 oct)',
-                sustainingNote: 'Sustaining {note} ({cents} cents) • Press Space to change',
+                sustainingNote: 'Sustaining {note} ({cents} cents)',
                 hintUp: 'Pitch up slightly ↑',
                 hintDown: 'Pitch down slightly ↓',
                 targetWithHint: 'Target: {note} • {hint} ({cents} cents)',
@@ -8798,7 +9237,7 @@
                 countInPrompt: '⏱️ Get ready... Count {b}/{total} ({bpm} BPM)',
                 scaleTempoDone: 'Tempo scale finished! ({ok}/{total} correct) • Press T to repeat',
                 yourTurnScale: 'Your turn! Sing the scale note by note',
-                holdNotePrompt: 'Sing and hold {note} • Press Space to change',
+                holdNotePrompt: 'Sing and hold {note}',
                 creativeCount: '{n} / {max} notes',
                 creativeFull: 'You have completed all {max} notes.',
                 creativeNeedNote: 'Sing a note (or tap a key in simulation mode) before saving it',
@@ -8820,7 +9259,7 @@
                 melodyStopped: 'Playback stopped.',
                 melodyPlaying: 'Playing your written melody... (press R or button to stop)',
                 creativeEmptyWarn: 'First record at least 1 note by singing and pressing Space',
-                pageTitle: 'Open Solfeo Studio v5 — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
+                pageTitle: 'Solfeo Studio — Sight-reading, scales, arpeggios, rhythm & vocal spectrogram',
                 simBannerBtn: 'Use Keyboard as Voice (Simulation)',
                 closeSimple: 'Close',
                 octBannerDefaultTitle: 'It sounds like you are singing in another octave',
@@ -9160,7 +9599,7 @@
             if (typeof renderKeySignatureSymbols === 'function') renderKeySignatureSymbols();
 
             // Footer synced to the header subtitle across all 10 languages
-            setText(document.getElementById('i18nFooterText'), `Open Solfeo Studio v5 • ${t('subtitle')}`);
+            setText(document.getElementById('i18nFooterText'), `Solfeo Studio • ${t('subtitle')}`);
 
             // Scales panel labels
             setText(document.querySelector('label[for="scaleRootSelect"]'), t('scaleRootLabel'));
@@ -9385,6 +9824,339 @@
             generateRandomMeasure();
             state.rafId = requestAnimationFrame(processAudioLoop);
         });
+    
+        /**
+         * ============================================================================
+         * ESTADÍSTICAS PERSISTENTES (LOCALSTORAGE), RACHAS Y MODO MANUAL (v1.22.04)
+         * ============================================================================
+         */
+        const STATS_STORAGE_KEY = 'solfeo_studio_stats_v1';
+
+        function getTodayKey() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function loadStatsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STATS_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.global && parsed.sections) {
+                    state.stats.global = { ...state.stats.global, ...parsed.global };
+                    Object.keys(state.stats.sections).forEach(k => {
+                        if (parsed.sections[k]) {
+                            state.stats.sections[k] = { ...state.stats.sections[k], ...parsed.sections[k] };
+                        }
+                    });
+                    state.stats.daily = parsed.daily || {};
+                    state.score = state.stats.global.hits || 0;
+                    state.streak = state.stats.global.streak || 0;
+                    state.bestStreak = state.stats.global.bestStreak || 0;
+                }
+            } catch (e) {}
+        }
+
+        function saveStatsToStorage() {
+            try {
+                localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(state.stats));
+            } catch (e) {}
+        }
+
+        function recordStatEvent(sectionKey, isSuccess) {
+            const sec = state.stats.sections[sectionKey];
+            const g = state.stats.global;
+            const today = getTodayKey();
+            if (!state.stats.daily[today]) {
+                state.stats.daily[today] = { hits: 0, misses: 0 };
+            }
+
+            if (isSuccess) {
+                g.hits++;
+                g.streak++;
+                if (g.streak > g.bestStreak) g.bestStreak = g.streak;
+                if (sec) {
+                    sec.hits++;
+                    sec.streak++;
+                    if (sec.streak > sec.bestStreak) sec.bestStreak = sec.streak;
+                }
+                state.stats.daily[today].hits++;
+            } else {
+                g.streak = 0;
+                if (sec) sec.streak = 0;
+                state.stats.daily[today].misses++;
+            }
+
+            state.score = g.hits;
+            state.streak = g.streak;
+            state.bestStreak = g.bestStreak;
+            updateStatsHeaderAndPanel();
+            saveStatsToStorage();
+        }
+
+        function resetAllCounters() {
+            state.stats.global.hits = 0;
+            state.stats.global.streak = 0;
+            state.stats.global.bestStreak = 0;
+            Object.values(state.stats.sections).forEach(sec => {
+                sec.hits = 0;
+                sec.streak = 0;
+                sec.bestStreak = 0;
+            });
+            state.score = 0;
+            state.streak = 0;
+            state.bestStreak = 0;
+            updateStatsHeaderAndPanel();
+            saveStatsToStorage();
+        }
+
+        function updateStatsHeaderAndPanel() {
+            if (dom.scoreDisplay) dom.scoreDisplay.textContent = state.stats.global.hits;
+            if (dom.streakDisplay) dom.streakDisplay.textContent = state.stats.global.streak;
+            const bestEl = document.getElementById('bestStreakHeaderDisplay');
+            if (bestEl) bestEl.textContent = state.stats.global.bestStreak;
+
+            const gh = document.getElementById('statGlobalHits');
+            const gs = document.getElementById('statGlobalStreak');
+            const gb = document.getElementById('statGlobalBestStreak');
+            if (gh) gh.textContent = state.stats.global.hits;
+            if (gs) gs.textContent = state.stats.global.streak;
+            if (gb) gb.textContent = state.stats.global.bestStreak;
+
+            const tbody = document.getElementById('statsSectionTableBody');
+            if (tbody) {
+                tbody.innerHTML = Object.values(state.stats.sections).map(s => `
+                    <tr class="hover:bg-studio-800/40">
+                        <td class="px-3 py-2 font-sans text-slate-200">${s.label}</td>
+                        <td class="px-2 py-2 text-right text-emerald-400 font-bold">${s.hits}</td>
+                        <td class="px-2 py-2 text-right text-amber-400">${s.streak}</td>
+                        <td class="px-3 py-2 text-right text-cyan-400">${s.bestStreak}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const dailyEl = document.getElementById('statsDailyHistory');
+            if (dailyEl) {
+                const days = Object.keys(state.stats.daily).sort().reverse();
+                if (days.length === 0) {
+                    dailyEl.innerHTML = '<p class="text-slate-500 italic px-1">Aún no hay actividad registrada. ¡Empieza a practicar!</p>';
+                } else {
+                    dailyEl.innerHTML = days.map(day => {
+                        const d = state.stats.daily[day];
+                        const total = d.hits + d.misses;
+                        const pct = total > 0 ? Math.round((d.hits / total) * 100) : 0;
+                        return `
+                            <div class="flex items-center justify-between bg-studio-950/80 border border-slate-800 rounded-lg px-3 py-1.5">
+                                <span class="font-mono text-slate-300">${day}</span>
+                                <div class="flex items-center gap-3 font-mono">
+                                    <span class="text-emerald-400 font-bold">${d.hits} aciertos</span>
+                                    <span class="text-slate-400">${pct}%</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function saveExerciseSnapshot(mode) {
+            if (!state.exerciseHistory[mode]) return;
+            let snap = null;
+            if (mode === 'reading' && state.measureNotes.length > 0) {
+                snap = { midis: state.measureNotes.map(n => n.note.midi), ks: state.keySignature };
+            } else if (mode === 'scales' && state.scaleNotes.length > 0) {
+                snap = { rootMidi: state.scaleRootMidi, type: state.scaleType, dir: state.scaleDirection, shift: state.scaleOctaveShift };
+            } else if (mode === 'arpeggios' && state.arpNotes.length > 0) {
+                snap = { keyPc: state.arpKeyPc, degreeIdx: state.arpDegreeIdx, chordType: state.arpChordType, pattern: state.arpPattern, shift: state.arpOctaveShift };
+            } else if (mode === 'rhythm' && state.rhythmPattern.length > 0) {
+                snap = JSON.parse(JSON.stringify(state.rhythmPattern));
+            }
+            if (!snap) return;
+            const hist = state.exerciseHistory[mode];
+            hist.push(snap);
+            if (hist.length > 20) hist.shift();
+            state.exerciseHistoryIdx[mode] = hist.length - 1;
+        }
+
+        function restoreExerciseSnapshot(mode, idx) {
+            const hist = state.exerciseHistory[mode];
+            if (!hist || idx < 0 || idx >= hist.length) return;
+            const snap = hist[idx];
+            state.exerciseHistoryIdx[mode] = idx;
+            if (mode === 'reading') {
+                state.measureNotes = snap.midis.map(m => ({ note: getNoteByMidi(m), status: 'pending' }));
+                state.currentStepIndex = 0;
+                state.isSequenceFinished = false;
+                updateTargetHeaderUI();
+                renderStaff();
+            } else if (mode === 'scales') {
+                state.scaleRootMidi = snap.rootMidi;
+                state.scaleType = snap.type;
+                state.scaleDirection = snap.dir;
+                state.scaleOctaveShift = snap.shift;
+                if (dom.scaleTypeSelect) dom.scaleTypeSelect.value = snap.type;
+                if (dom.scaleDirectionSelect) dom.scaleDirectionSelect.value = snap.dir;
+                if (dom.scaleOctaveShiftSelect) dom.scaleOctaveShiftSelect.value = String(snap.shift);
+                buildScaleSequence();
+            } else if (mode === 'arpeggios') {
+                state.arpKeyPc = snap.keyPc;
+                state.arpDegreeIdx = snap.degreeIdx;
+                state.arpChordType = snap.chordType;
+                state.arpPattern = snap.pattern;
+                state.arpOctaveShift = snap.shift;
+                if (dom.arpKeySelect) dom.arpKeySelect.value = String(snap.keyPc);
+                if (dom.arpChordTypeSelect) dom.arpChordTypeSelect.value = snap.chordType;
+                if (dom.arpPatternSelect) dom.arpPatternSelect.value = snap.pattern;
+                if (dom.arpOctaveShiftSelect) dom.arpOctaveShiftSelect.value = String(snap.shift);
+                buildArpeggioSequence();
+            } else if (mode === 'rhythm') {
+                state.rhythmPattern = JSON.parse(JSON.stringify(snap));
+                renderRhythmTimeline();
+                renderStaff();
+            }
+        }
+
+        // Hook manual validation mode in Settings & Space/Ctrl+Arrows navigation
+        (function initV12204Features() {
+            loadStatsFromStorage();
+            updateStatsHeaderAndPanel();
+
+            // Settings modal tab switching
+            const tabCfg = document.getElementById('settingsTabConfigBtn');
+            const tabStats = document.getElementById('settingsTabStatsBtn');
+            const panelCfg = document.getElementById('settingsConfigPanel');
+            const panelStats = document.getElementById('settingsStatsPanel');
+            if (tabCfg && tabStats && panelCfg && panelStats) {
+                const showTab = (which) => {
+                    const isStats = which === 'stats';
+                    panelCfg.classList.toggle('hidden', isStats);
+                    panelStats.classList.toggle('hidden', !isStats);
+                    tabCfg.className = !isStats
+                        ? 'px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-studio-950 cursor-pointer'
+                        : 'px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white cursor-pointer';
+                    tabStats.className = isStats
+                        ? 'px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-studio-950 cursor-pointer'
+                        : 'px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white cursor-pointer';
+                    if (isStats) updateStatsHeaderAndPanel();
+                };
+                tabCfg.addEventListener('click', () => showTab('config'));
+                tabStats.addEventListener('click', () => showTab('stats'));
+            }
+
+            // Reset counters buttons
+            const resetBtn = document.getElementById('resetCountersBtn');
+            const statsResetBtn = document.getElementById('statsResetCountersBtn');
+            const statsClearHistBtn = document.getElementById('statsClearHistoryBtn');
+            if (resetBtn) resetBtn.addEventListener('click', () => resetAllCounters());
+            if (statsResetBtn) statsResetBtn.addEventListener('click', () => resetAllCounters());
+            if (statsClearHistBtn) {
+                statsClearHistBtn.addEventListener('click', () => {
+                    state.stats.daily = {};
+                    saveStatsToStorage();
+                    updateStatsHeaderAndPanel();
+                });
+            }
+
+            // Manual Mode button & Android Validate button
+            const manualBtn = document.getElementById('manualModeToggleBtn');
+            const manualValidateBtn = document.getElementById('manualValidateBtn');
+
+            function updateManualValidateBtnVisibility() {
+                if (!manualValidateBtn) return;
+                const shouldShow = state.manualValidationMode && ['reading', 'scales', 'arpeggios'].includes(state.mode);
+                manualValidateBtn.classList.toggle('hidden', !shouldShow);
+                manualValidateBtn.classList.toggle('flex', shouldShow);
+            }
+            window.updateManualValidateBtnVisibility = updateManualValidateBtnVisibility;
+
+            function triggerManualValidation() {
+                if (!state.manualValidationMode || !['reading', 'scales', 'arpeggios'].includes(state.mode) || state.isSequenceFinished) return;
+                const seq = getActiveSequence();
+                const item = seq ? seq[state.currentStepIndex] : null;
+                if (item && item.note) {
+                    const isTunedNow = state.currentSungMidiRounded !== null && (
+                        state.currentSungMidiRounded === item.note.midi ||
+                        (state.octaveFlexible && (state.currentSungMidiRounded % 12 === item.note.midi % 12))
+                    );
+                    handleStepResult(isTunedNow);
+                }
+            }
+
+            if (manualValidateBtn) {
+                manualValidateBtn.addEventListener('click', triggerManualValidation);
+            }
+
+            if (manualBtn) {
+                manualBtn.addEventListener('click', () => {
+                    state.manualValidationMode = !state.manualValidationMode;
+                    manualBtn.textContent = state.manualValidationMode ? 'Modo Manual: ON' : 'Modo Manual: OFF';
+                    manualBtn.className = state.manualValidationMode
+                        ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-studio-950 border border-amber-400 cursor-pointer transition-all'
+                        : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700 cursor-pointer transition-all';
+                    updateManualValidateBtnVisibility();
+                });
+            }
+            updateManualValidateBtnVisibility();
+
+            // Manual vocal tolerance selector in Stability
+            const stabTolSel = document.getElementById('stabilityManualTolSelect');
+            if (stabTolSel) {
+                stabTolSel.addEventListener('change', (e) => {
+                    const val = parseInt(e.target.value, 10) || 35;
+                    state.toleranceCents = val;
+                    if (dom.toleranceSelect) dom.toleranceSelect.value = String(val);
+                    if (dom.tunerToleranceZone) {
+                        const widthPct = Math.min(100, val * 2);
+                        dom.tunerToleranceZone.style.left = `${50 - widthPct / 2}%`;
+                        dom.tunerToleranceZone.style.width = `${widthPct}%`;
+                    }
+                });
+            }
+
+            // Ctrl + ArrowLeft / ArrowRight for previous/next exercise history
+            window.addEventListener('keydown', (e) => {
+                if (!e.ctrlKey) return;
+                if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const mode = state.mode;
+                    if (state.exerciseHistory[mode] && state.exerciseHistoryIdx[mode] > 0) {
+                        restoreExerciseSnapshot(mode, state.exerciseHistoryIdx[mode] - 1);
+                    }
+                } else if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const mode = state.mode;
+                    const hist = state.exerciseHistory[mode];
+                    if (hist && state.exerciseHistoryIdx[mode] < hist.length - 1) {
+                        restoreExerciseSnapshot(mode, state.exerciseHistoryIdx[mode] + 1);
+                    } else {
+                        saveExerciseSnapshot(mode);
+                        if (mode === 'scales') pickNextRandomScale();
+                        else if (mode === 'arpeggios') advanceArpeggio();
+                        else if (mode === 'reading') generateRandomMeasure();
+                        else if (mode === 'rhythm') generateRhythmPattern();
+                    }
+                }
+            }, true);
+        })();
+
+    
+        // Auto-activar micrófono al iniciar si el permiso ya fue concedido en el navegador
+        (async function autoStartMicIfPermitted() {
+            try {
+                if (navigator.permissions && navigator.permissions.query) {
+                    const perm = await navigator.permissions.query({ name: 'microphone' });
+                    if (perm.state === 'granted' && !state.isMicActive) {
+                        await startMicrophone();
+                    }
+                }
+            } catch (e) {}
+        })();
+
     </script>
 </body>
 </html>

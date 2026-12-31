@@ -1,4 +1,4 @@
-# Open Solfeo Studio
+# Solfeo Studio
 
 An open-source web app for sight-singing, solfeggio, scales, arpeggios, rhythm, and vocal pitch practice.
 
@@ -8,7 +8,7 @@ Microphone audio is processed locally in the browser and is not recorded or uplo
 
 ## Hosting
 
-This repository is the source for the GitHub Pages user site at `https://juliantavela.github.io/`. GitHub Pages serves it over HTTPS, which is required for microphone access.
+This repository is the source for the GitHub Pages site at `https://solfeostudio.github.io/`. GitHub Pages serves it over HTTPS, which is required for microphone access.
 
 ## License
 
