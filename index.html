@@ -12,8 +12,55 @@
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <script>
         if ('serviceWorker' in navigator) {
+            const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+            let updateNoticeShown = false;
+
+            const showAppUpdateNotice = () => {
+                if (updateNoticeShown || !document.body) return;
+                updateNoticeShown = true;
+
+                const notice = document.createElement('div');
+                notice.setAttribute('role', 'status');
+                notice.setAttribute('aria-live', 'polite');
+                notice.style.cssText = 'position:fixed;z-index:1000;left:1rem;right:1rem;bottom:1rem;max-width:42rem;margin:0 auto;padding:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#19202e;color:#f8fafc;border:1px solid #f59e0b;border-radius:1rem;box-shadow:0 12px 32px #0008;font:500 14px/1.45 Inter,system-ui,sans-serif';
+
+                const text = document.createElement('span');
+                text.textContent = 'Hay una actualización disponible.';
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = 'Actualizar ahora';
+                button.style.cssText = 'flex:none;padding:.6rem .85rem;border:0;border-radius:.65rem;background:#f59e0b;color:#090b10;font-weight:700;cursor:pointer';
+                button.addEventListener('click', () => window.location.reload());
+
+                notice.append(text, button);
+                document.body.appendChild(notice);
+            };
+
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data?.type === 'APP_UPDATE_AVAILABLE') showAppUpdateNotice();
+            });
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (hadServiceWorkerController) showAppUpdateNotice();
+            });
+
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                navigator.serviceWorker.register('./sw.js').then((registration) => {
+                    const checkForUpdates = () => {
+                        if (!navigator.onLine) return;
+                        registration.update().catch((err) => {
+                            console.error('Error al comprobar el service worker:', err);
+                        });
+                        navigator.serviceWorker.controller?.postMessage({
+                            type: 'CHECK_FOR_APP_UPDATES'
+                        });
+                    };
+
+                    checkForUpdates();
+                    window.setInterval(checkForUpdates, 5 * 60 * 1000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') checkForUpdates();
+                    });
+                }).catch((err) => {
                     console.error('Error al registrar el service worker:', err);
                 });
             });
