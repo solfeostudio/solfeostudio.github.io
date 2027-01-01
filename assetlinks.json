@@ -7,7 +7,10 @@
       "namespace": "android_app",
       "package_name": "com.solfeostudio.app",
       "sha256_cert_fingerprints": [
-        "90:D2:ED:48:89:69:32:50:B9:D8:B8:DB:6E:CF:13:33:7B:59:71:F6:A2:15:3B:86:1B:E5:E7:7A:63:C2:07:8D"
+        "90:D2:ED:48:89:69:32:50:B9:D8:B8:DB:6E:CF:13:33:7B:59:71:F6:A2:15:3B:86:1B:E5:E7:7A:63:C2:07:8D",
+        "1A:3C:2A:F3:DD:73:BC:B5:0E:64:E5:48:3A:2D:D4:FF:A9:ED:4A:AF:9B:71:C9:17:6B:CA:79:C4:C4:FD:AF:B4",
+        "6A:65:14:72:38:6D:6C:11:81:53:55:13:D4:D5:F0:C5:D2:FA:F3:D5:8E:07:00:8D:E9:E1:97:BE:3D:A4:43:E7",
+        "5D:C8:4A:4B:46:74:48:AE:6A:C8:D8:24:8C:5C:88:46:24:DC:7F:07:0C:FE:A4:51:75:38:FE:CE:BD:0D:3C:40"
       ]
     }
   }
