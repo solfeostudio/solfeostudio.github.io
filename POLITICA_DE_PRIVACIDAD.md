@@ -1,7 +1,7 @@
 # Política de Privacidad — Solfeo Studio
 
 **Última actualización:** Diciembre de 2026
-**Responsable:** Julián Horacio Tavela  
+**Responsable:** Julián Tavela  
 **Contacto:** [Instagram @juliantavela](https://instagram.com/juliantavela)
 
 Solfeo Studio procesa el audio del micrófono **únicamente de forma local en tu dispositivo** en tiempo real para detectar la altura vocal (afinación y espectrograma).
