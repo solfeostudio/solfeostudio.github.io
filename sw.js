@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'open-solfeo-studio-v5-cache-';
-const CACHE_NAME = `${CACHE_PREFIX}v4`;
+const CACHE_NAME = `${CACHE_PREFIX}v5`;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 const INDEX_URL = new URL('./index.html', self.registration.scope).href;
 const HOME_URL = new URL('./', self.registration.scope).href;
