@@ -633,7 +633,7 @@
                         <a href="mailto:Juliantavela@gmail.com" class="hover:text-amber-300 transition-colors">✉️ Juliantavela@gmail.com</a>
                         <a href="https://instagram.com/juliantavela" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors">📷 @juliantavela</a>
                     </div>
-                    <span class="font-mono text-[11px] text-slate-300 bg-studio-950/90 px-2 py-0.5 rounded-lg border border-slate-800">Versión: 1.22.52</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-studio-950/90 px-2 py-0.5 rounded-lg border border-slate-800">Versión: 1.22.69</span>
                 </div>
             </div>
         </div>
@@ -802,6 +802,14 @@
                             <button id="manualValidateBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-studio-950 shadow transition-all cursor-pointer" title="Validar la nota actual (Espacio)">
                                 <span>✓ Validar (Espacio)</span>
                             </button>
+                            <div id="headerRhythmQuickGroup" class="hidden items-center gap-1.5">
+                                <button id="headerRhythmNewBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-studio-800 hover:bg-studio-700 text-slate-200 border border-slate-700 transition-all cursor-pointer" title="Generar un nuevo patrón rítmico">
+                                    <span>🎲 Nuevo patrón</span>
+                                </button>
+                                <button id="headerRhythmTapBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white shadow transition-all cursor-pointer" title="Tocar el ritmo (Barra Espaciadora o clic)">
+                                    <span>🥁 TAP (Espacio)</span>
+                                </button>
+                            </div>
                             <div id="headerNextScaleGroup" class="hidden items-center gap-1.5">
                                 <select id="scaleNextModeSelect" class="bg-studio-800 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none cursor-pointer" title="Elegir qué cambia al pulsar Siguiente o Barra Espaciadora" data-i18n-title="ttScaleNextMode">
                                     <option value="both" selected data-i18n="scaleNextBoth">Cambiar: Todo</option>
@@ -835,9 +843,17 @@
                             <button id="skipCurrentBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-studio-800 hover:bg-rose-950/70 text-rose-300 border border-slate-700 hover:border-rose-700/60 transition-all cursor-pointer" title="Marcar como fallada/saltar a la siguiente" data-i18n-title="ttSkip">
                                 <span data-i18n="skipBtn">⏭ Saltar</span>
                             </button>
-                            <button id="nextStabilityNoteBtn" type="button" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-studio-950 shadow transition-all cursor-pointer" title="Cambiar a una nueva nota al azar (Barra Espaciadora)" data-i18n-title="ttNextStability">
-                                <span data-i18n="nextNoteSpaceBtn">🎲 Siguiente Nota (Espacio)</span>
-                            </button>
+                            <div id="headerNextStabGroup" class="hidden items-center gap-1.5">
+                                <label for="headerStabSeqSelect" class="text-[11px] text-slate-400 font-medium hidden sm:inline">Secuencia:</label>
+                                <select id="headerStabSeqSelect" class="bg-studio-800 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none cursor-pointer" title="Elegir secuencia de estabilidad">
+                                    <option value="diatonic" selected>Grado conjunto (Diatónico)</option>
+                                    <option value="chromatic">Cromático</option>
+                                    <option value="random">Aleatorio</option>
+                                </select>
+                                <button id="nextStabilityNoteBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-studio-950 shadow transition-all cursor-pointer" title="Siguiente nota (Ctrl+→) / Anterior (Ctrl+←)" data-i18n-title="ttNextStability">
+                                    <span>🎲 Siguiente (Ctrl+<svg class="shortcut-arrow-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>)</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -1242,19 +1258,13 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5">
-                            <label for="stabilityFixedNoteSelect" class="text-[11px] text-slate-400 font-medium">Nota objetivo:</label>
+                            <label for="stabilityFixedNoteSelect" class="text-[11px] text-slate-400 font-medium">Nota específica:</label>
                             <select id="stabilityFixedNoteSelect" class="bg-studio-800 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer">
                                 <option value="random" data-i18n="stabilityRandomOpt">🎲 Aleatoria (según rango)</option>
                             </select>
                         </div>
 
-                        <div class="bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5">
-                            <label for="stabilityNextModeSelect" class="text-[11px] text-slate-400 font-medium">Al avanzar (Espacio):</label>
-                            <select id="stabilityNextModeSelect" class="bg-studio-800 text-cyan-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer">
-                                <option value="random" selected>🎲 Nota aleatoria</option>
-                                <option value="scale_step">📈 Siguiente de la escala</option>
-                            </select>
-                        </div>
+                        
 
                         <div id="stabilityScaleKeyWrap" class="hidden bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5">
                             <label for="stabilityScaleKeySelect" class="text-[11px] text-slate-400 font-medium">Tonalidad (Escala Mayor):</label>
@@ -1271,14 +1281,7 @@
                             </select>
                         </div>
 
-                        <div class="bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5">
-                            <label for="stabilityLocalHzInput" class="text-[11px] text-slate-400 font-medium">Afinación local (solo esta sección):</label>
-                            <div class="flex items-center gap-2">
-                                <input id="stabilityLocalHzInput" type="number" min="392" max="490" step="0.5" value="440" class="w-20 bg-studio-800 text-amber-300 font-mono text-xs font-bold px-2 py-1.5 rounded-lg border border-slate-700 focus:outline-none">
-                                <span class="text-xs text-slate-400 font-mono">Hz</span>
-                                <button id="stabilityResetHzBtn" type="button" class="ml-auto text-[10px] px-2 py-1 rounded bg-studio-800 hover:bg-studio-700 text-slate-300 border border-slate-700 cursor-pointer">Global</button>
-                            </div>
-                        </div>
+                        
                         <div class="bg-studio-950/70 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5 sm:col-span-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <label for="stabilityManualTolSelect" class="text-xs text-slate-200 font-semibold">🎚️ Nivel de tolerancia vocal (manual):</label>
@@ -1574,28 +1577,15 @@
                             </div>
                         </div>
                     
-                            <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
-                                <div class="flex items-center justify-between gap-2 text-[11px]">
-                                    <label class="flex items-center gap-1.5 text-slate-200 font-semibold cursor-pointer select-none">
-                                        <input id="messaDiVoceToggle" type="checkbox" class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer">
-                                        <span>🎼 Messa di voce guiada</span>
-                                    </label>
-                                    <span id="messaPhaseBadge" class="font-mono font-bold text-cyan-300">p → f → p</span>
-                                </div>
-                                <div class="flex items-center gap-2 text-[10px] font-mono pt-1">
+                            <div class="mt-2 pt-2 border-t border-slate-800/80"><div class="flex items-center gap-2 text-[10px] font-mono pt-1">
                                     <span class="text-slate-400 uppercase tracking-wider shrink-0">Señal Mic</span>
                                     <div class="flex-grow h-2 bg-studio-800 rounded-full overflow-hidden border border-slate-700/60">
                                         <div id="stabMicLevelBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-75 w-0"></div>
                                     </div>
                                     <span id="stabMicRmsText" class="text-slate-400 w-9 text-right">0%</span>
-                                </div>
-                                <div id="messaPhaseBar" class="hidden grid grid-cols-3 gap-1 text-[10px] font-mono text-center">
-                                    <div id="messaPhase0" class="py-1 rounded bg-slate-800 text-slate-400 border border-slate-700">1. p (30%)</div>
-                                    <div id="messaPhase1" class="py-1 rounded bg-slate-800 text-slate-400 border border-slate-700">2. cresc → f</div>
-                                    <div id="messaPhase2" class="py-1 rounded bg-slate-800 text-slate-400 border border-slate-700">3. dim → p</div>
-                                </div>
+                                </div></div>
                             </div>
-                        </div>
+                        
                     <!-- Contenedor del Piano de 2 Octavas (15 teclas blancas, 10 negras) -->
                     <div class="w-full overflow-x-auto piano-scroll pb-1 shrink-0 space-y-2">
                         <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
@@ -5463,6 +5453,10 @@
         }
 
         function adaptRangeAndNotesToCurrentClef() {
+            if (state.mode === 'stability') {
+                updateTargetHeaderUI();
+                return;
+            }
             // Al cambiar de clave, permitir volver a detectar y sugerir octavación
             state.tenorSuggestionShown = false;
             state.tenorLowOctaveFrames = 0;
@@ -7463,5 +7457,955 @@
             setTimeout(applyStabilityLayout, 50);
         })();
 </script>
+<script>
+</script>
+<script>        (function patchCompactMiniStaffStabilityV55() {
+            const origRenderStaff = window.renderStaff;
+            if (typeof origRenderStaff !== 'function' || origRenderStaff.__v55Compact) return;
+
+            // Keep a dedicated clef snapshot for non-stability modes so auto-switching in Stability never leaks
+            let nonStabilityClef = null;
+            let stabilityLocalClef = null;
+
+            function snapshotClef() {
+                return {
+                    clef: state.clef,
+                    clefType: state.clefType,
+                    clefLine: state.clefLine,
+                    clefOctaveDisplayShift: state.clefOctaveDisplayShift || 0
+                };
+            }
+
+            function applyClefSnapshot(snap) {
+                if (!snap) return;
+                state.clef = snap.clef;
+                state.clefType = snap.clefType;
+                state.clefLine = snap.clefLine;
+                state.clefOctaveDisplayShift = snap.clefOctaveDisplayShift || 0;
+                if (dom.clefSelect && snap.clef) dom.clefSelect.value = snap.clef;
+                if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+            }
+
+            // Track manual clef changes so user's chosen clef is prioritized
+            const origSwitchMode = window.switchMode;
+            if (typeof origSwitchMode === 'function' && !origSwitchMode.__v55ClefIsolate) {
+                const wrappedSwitch = function(newMode) {
+                    const prevMode = state.mode;
+                    if (prevMode === 'stability' && newMode !== 'stability') {
+                        stabilityLocalClef = snapshotClef();
+                        if (nonStabilityClef) {
+                            applyClefSnapshot(nonStabilityClef);
+                        }
+                    } else if (prevMode !== 'stability' && newMode === 'stability') {
+                        nonStabilityClef = snapshotClef();
+                        if (stabilityLocalClef) {
+                            applyClefSnapshot(stabilityLocalClef);
+                        }
+                    }
+                    const res = origSwitchMode.apply(this, arguments);
+                    if (newMode === 'stability') {
+                        renderCompactStabilityStaff();
+                    }
+                    return res;
+                };
+                wrappedSwitch.__v55ClefIsolate = true;
+                window.switchMode = wrappedSwitch;
+            }
+
+            function pickBestStandardClefForMidi(midi) {
+                // Default auto-switch candidates: Treble (G2) and Bass (F4)
+                const candidates = [
+                    { type: 'G', line: 2, shift: 0, clefId: 'treble' },
+                    { type: 'F', line: 4, shift: 0, clefId: 'bass' }
+                ];
+                const savedType = state.clefType;
+                const savedLine = state.clefLine;
+                const savedShift = state.clefOctaveDisplayShift;
+                const probeNote = buildNoteObject(midi);
+
+                let best = null;
+                let bestScore = Infinity;
+                for (const c of candidates) {
+                    state.clefType = c.type;
+                    state.clefLine = c.line;
+                    state.clefOctaveDisplayShift = c.shift;
+                    const s = getStepForNoteInCurrentClef(probeNote);
+                    const dist = Math.abs(s - 4);
+                    if (dist < bestScore) {
+                        bestScore = dist;
+                        best = c;
+                    }
+                }
+                state.clefType = savedType;
+                state.clefLine = savedLine;
+                state.clefOctaveDisplayShift = savedShift;
+                return best;
+            }
+
+            // Auto-switch clef in stability mode ONLY when note exceeds current clef extremes (step < -6 or step > 14)
+            const origGenStab = window.generateStabilityNote;
+            if (typeof origGenStab === 'function' && !origGenStab.__v55AutoClef) {
+                const wrappedGenStab = function() {
+                    const res = origGenStab.apply(this, arguments);
+                    if (state.mode === 'stability' && state.stabilityNote) {
+                        const curStep = getStepForNoteInCurrentClef(state.stabilityNote);
+                        const midiVal = state.stabilityNote.midi;
+                        const needsBass = midiVal <= 55 && state.clefType !== 'F';
+                        const needsTreble = midiVal >= 67 && state.clefType !== 'G';
+                        if (needsBass || needsTreble || (curStep < -8 || curStep > 16)) {
+                            const best = needsBass
+                                ? { type: 'F', line: 4, shift: 0, clefId: 'bass' }
+                                : needsTreble
+                                    ? { type: 'G', line: 2, shift: 0, clefId: 'treble' }
+                                    : pickBestStandardClefForMidi(midiVal);
+                            if (best && (best.type !== state.clefType || best.line !== state.clefLine)) {
+                                state.clefType = best.type;
+                                state.clefLine = best.line;
+                                state.clefOctaveDisplayShift = best.shift;
+                                state.clef = best.clefId;
+                                stabilityLocalClef = snapshotClef();
+                                if (dom.clefSelect) dom.clefSelect.value = best.clefId;
+                                if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+                                renderCompactStabilityStaff();
+                            }
+                        } else {
+                            stabilityLocalClef = snapshotClef();
+                        }
+                    }
+                    return res;
+                };
+                wrappedGenStab.__v55AutoClef = true;
+                window.generateStabilityNote = wrappedGenStab;
+            }
+
+            function computeOttavaForStep(step, midi) {
+                if (step > 12) {
+                    return { ottava: '8va', displayStep: step - 7, displayMidi: Math.max(28, midi - 12) };
+                }
+                if (step < -4) {
+                    return { ottava: '8vb', displayStep: step + 7, displayMidi: Math.min(91, midi + 12) };
+                }
+                return { ottava: null, displayStep: step, displayMidi: midi };
+            }
+
+            function renderCompactStabilityStaff() {
+                const staffSvg = document.getElementById('staffSvg');
+                const staffLinesEl = document.getElementById('staffLines');
+                const layer = dom.notesLayer;
+                if (!staffSvg || !staffLinesEl || !layer) return;
+
+                const ks = Math.abs(state.keySignature || 0);
+                const clefW = state.clefType === 'G' ? 76 : 68;
+                const ksSpacing = 24;
+                const keySigExtra = ks > 0 ? (ks * ksSpacing + 14) : 0;
+                const staffStartX = 20;
+                const accReserve = 42;
+                const noteX = staffStartX + clefW + keySigExtra + accReserve;
+                const staffEndX = noteX + 46;
+                const vbX = staffStartX - 8;
+                const vbW = (staffEndX - staffStartX) + 22;
+
+                const androidTopPad = IS_ANDROID_UI ? 28 : 10;
+                const vbY = 22 - androidTopPad;
+                const vbH = 198 + androidTopPad;
+
+                staffSvg.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+                staffSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+                staffSvg.classList.remove('max-h-[275px]');
+                staffSvg.style.maxHeight = 'none';
+
+                const bgRect = staffSvg.querySelector('rect');
+                if (bgRect) {
+                    bgRect.setAttribute('x', vbX);
+                    bgRect.setAttribute('y', vbY);
+                    bgRect.setAttribute('width', vbW);
+                    bgRect.setAttribute('height', vbH);
+                }
+
+                let linesHtml = '';
+                [80, 98, 116, 134, 152].forEach(lineY => {
+                    linesHtml += `<line x1="${staffStartX}" y1="${lineY}" x2="${staffEndX}" y2="${lineY}" stroke="#1c1917" stroke-width="2.0" />`;
+                });
+                linesHtml += `<line x1="${staffStartX}" y1="80" x2="${staffStartX}" y2="152" stroke="#1c1917" stroke-width="2.6" />`;
+                linesHtml += `<line x1="${staffEndX}" y1="80" x2="${staffEndX}" y2="152" stroke="#1c1917" stroke-width="3.0" />`;
+                staffLinesEl.innerHTML = linesHtml;
+
+                let clefHtml = '';
+                if (state.clefType === 'G') {
+                    const gLineY = 152 - ((state.clefLine - 1) * 18);
+                    clefHtml += `<text x="${staffStartX + 10}" y="${gLineY + 10}" font-size="90" font-family="serif" fill="#1c1917" style="user-select:none;">𝄞</text>`;
+                } else if (state.clefType === 'F') {
+                    const fLineY = 152 - ((state.clefLine - 1) * 18);
+                    clefHtml += `<text x="${staffStartX + 12}" y="${fLineY + 38 + ANDROID_F_CLEF_Y_OFFSET}" font-size="80" font-family="serif" fill="#1c1917" style="user-select:none;">𝄢</text>`;
+                } else {
+                    const cLineY = 152 - ((state.clefLine - 1) * 18);
+                    clefHtml += `<text x="${staffStartX + 12}" y="${cLineY + 32 + ANDROID_C_CLEF_Y_OFFSET}" font-size="80" font-family="serif" fill="#1c1917" style="user-select:none;">𝄡</text>`;
+                }
+                if (dom.clefSymbolLayer) {
+                    clefHtml += `<rect id="stabClefHitArea" x="${staffStartX + 4}" y="26" width="${clefW}" height="176" rx="8" fill="transparent" style="cursor:pointer;" title="Cambiar clave, línea y armadura" />`;
+                    dom.clefSymbolLayer.innerHTML = clefHtml;
+                    const hit = document.getElementById('stabClefHitArea');
+                    if (hit && !hit.dataset.bound) {
+                        hit.dataset.bound = '1';
+                        const openPop = (ev) => {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+                            if (dom.clefQuickPopover) dom.clefQuickPopover.classList.toggle('hidden');
+                        };
+                        hit.addEventListener('click', openPop);
+                        hit.addEventListener('touchend', openPop, { passive: false });
+                    }
+                }
+
+                if (dom.keySigLayer) {
+                    if (ks === 0) {
+                        dom.keySigLayer.innerHTML = '';
+                    } else {
+                        const sharpStepsG = [10, 7, 11, 8, 5, 9, 6];
+                        const flatStepsG = [6, 9, 5, 8, 4, 7, 3];
+                        const sharpStepsF = [-4, -7, -3, -6, -9, -5, -8];
+                        const flatStepsF = [-8, -5, -9, -6, -10, -7, -11];
+                        const sharpStepsC = [3, 0, 4, 1, -2, 2, -1];
+                        const flatStepsC = [-1, 2, -2, 1, -3, 0, -4];
+                        let stepsArr = state.keySignature > 0 ? sharpStepsG : flatStepsG;
+                        if (state.clefType === 'F') stepsArr = state.keySignature > 0 ? sharpStepsF : flatStepsF;
+                        else if (state.clefType === 'C') stepsArr = state.keySignature > 0 ? sharpStepsC : flatStepsC;
+                        const symbol = state.keySignature > 0 ? '♯' : '♭';
+                        const clefLineStep = ((state.clefLine || 2) - 1) * 2;
+                        const refStepFromC4 = state.clefType === 'G' ? 4 : (state.clefType === 'F' ? -4 : 0);
+                        const c4StepFromBottomLine = clefLineStep - refStepFromC4;
+                        const ksStartX = staffStartX + clefW + 4;
+                        let ksHtml = '';
+                        for (let i = 0; i < ks; i++) {
+                            let s = stepsArr[i] + c4StepFromBottomLine;
+                            while (s > 9) s -= 7;
+                            while (s < -1) s += 7;
+                            const ky = stepToStaffY(s);
+                            ksHtml += `<text x="${ksStartX + i * ksSpacing}" y="${ky + ANDROID_ACC_Y_OFFSET}" font-size="44" font-family="'Opus Std', 'Bravura', 'Noto Music', 'Segoe UI Symbol', serif" fill="#1c1917">${symbol}</text>`;
+                        }
+                        dom.keySigLayer.innerHTML = ksHtml;
+                    }
+                }
+
+                layer.innerHTML = '';
+                if (!state.stabilityNote) return;
+
+                const noteObj = state.stabilityNote;
+                const rawStep = getStepForNoteInCurrentClef(noteObj);
+                const { ottava, displayStep } = computeOttavaForStep(rawStep, noteObj.midi);
+                const y = stepToStaffY(displayStep);
+                const color = '#1c1917';
+                let svgChunk = '';
+
+                if (ottava === '8va') {
+                    const oy = 46;
+                    svgChunk += `<text x="${noteX - 18}" y="${oy + 5}" font-size="14" font-weight="bold" font-style="italic" font-family="serif" fill="#b45309">8va</text>`;
+                    svgChunk += `<line x1="${noteX + 10}" y1="${oy}" x2="${staffEndX - 4}" y2="${oy}" stroke="#b45309" stroke-width="1.6" stroke-dasharray="4 3" />`;
+                    svgChunk += `<line x1="${staffEndX - 4}" y1="${oy}" x2="${staffEndX - 4}" y2="${oy + 10}" stroke="#b45309" stroke-width="1.6" />`;
+                } else if (ottava === '8vb') {
+                    const oy = 192;
+                    svgChunk += `<text x="${noteX - 18}" y="${oy + 5}" font-size="14" font-weight="bold" font-style="italic" font-family="serif" fill="#b45309">8vb</text>`;
+                    svgChunk += `<line x1="${noteX + 10}" y1="${oy}" x2="${staffEndX - 4}" y2="${oy}" stroke="#b45309" stroke-width="1.6" stroke-dasharray="4 3" />`;
+                    svgChunk += `<line x1="${staffEndX - 4}" y1="${oy}" x2="${staffEndX - 4}" y2="${oy - 10}" stroke="#b45309" stroke-width="1.6" />`;
+                }
+
+                for (let s = -2; s >= displayStep; s -= 2) {
+                    const ly = stepToStaffY(s);
+                    svgChunk += `<line x1="${noteX - 17}" y1="${ly}" x2="${noteX + 17}" y2="${ly}" stroke="${color}" stroke-width="2" />`;
+                }
+                for (let s = 10; s <= displayStep; s += 2) {
+                    const ly = stepToStaffY(s);
+                    svgChunk += `<line x1="${noteX - 17}" y1="${ly}" x2="${noteX + 17}" y2="${ly}" stroke="${color}" stroke-width="2" />`;
+                }
+
+                const displayedAcc = getDisplayedAccidentalForKeySig(noteObj);
+                if (displayedAcc) {
+                    const natShift = displayedAcc === '♮' ? -3 : 0;
+                    svgChunk += `<text x="${noteX - (34 + natShift)}" y="${y - 1 + ANDROID_ACC_Y_OFFSET}" font-size="44" font-family="'Opus Std', 'Bravura', 'Noto Music', 'Segoe UI Symbol', serif" fill="${color}">${displayedAcc}</text>`;
+                }
+
+                svgChunk += `<ellipse cx="${noteX}" cy="${y}" rx="9.8" ry="7.2" transform="rotate(-18 ${noteX} ${y})" fill="${color}" />`;
+                if (displayStep < 4) {
+                    svgChunk += `<line x1="${noteX + 8.8}" y1="${y}" x2="${noteX + 8.8}" y2="${y - 40}" stroke="${color}" stroke-width="2.3" />`;
+                } else {
+                    svgChunk += `<line x1="${noteX - 8.8}" y1="${y}" x2="${noteX - 8.8}" y2="${y + 40}" stroke="${color}" stroke-width="2.3" />`;
+                }
+
+                layer.innerHTML = svgChunk;
+            }
+
+            const wrapped = function() {
+                if (typeof state !== 'undefined' && state.mode === 'stability') {
+                    return renderCompactStabilityStaff();
+                }
+                const staffSvg = document.getElementById('staffSvg');
+                if (staffSvg) {
+                    const bgRect = staffSvg.querySelector('rect');
+                    if (bgRect) {
+                        bgRect.setAttribute('x', '0');
+                        bgRect.setAttribute('y', '0');
+                        bgRect.setAttribute('width', '640');
+                    }
+                }
+                return origRenderStaff.apply(this, arguments);
+            };
+            wrapped.__v55Compact = true;
+            window.renderStaff = wrapped;
+
+            const origGhost = window.renderGhostNote;
+            if (typeof origGhost === 'function' && !origGhost.__v55Compact) {
+                const wrappedGhost = function(effectiveMidiFloat, isTuned) {
+                    if (typeof state !== 'undefined' && state.mode === 'stability') {
+                        const layer = dom.ghostVoiceLayer;
+                        if (!layer) return;
+                        const ks = Math.abs(state.keySignature || 0);
+                        const clefW = state.clefType === 'G' ? 76 : 68;
+                        const keySigExtra = ks > 0 ? (ks * 24 + 14) : 0;
+                        const noteX = 20 + clefW + keySigExtra + 42;
+                        const roundedMidi = Math.max(28, Math.min(91, Math.round(effectiveMidiFloat)));
+                        const pc = ((roundedMidi % 12) + 12) % 12;
+                        const preferFlat = (state.keySignature || 0) < 0 ? true : (state.keySignature || 0) > 0 ? false : enharmonicPrefs[pc] === 'flat';
+                        const noteObj = buildNoteObjectWithSpelling(roundedMidi, preferFlat);
+                        const rawStep = getStepForNoteInCurrentClef(noteObj);
+                        const { displayStep } = computeOttavaForStep(rawStep, noteObj.midi);
+                        const y = stepToStaffY(displayStep);
+                        const ghostColor = isTuned ? '#10b981' : '#06b6d4';
+                        layer.innerHTML = `<circle cx="${noteX}" cy="${y}" r="9.2" fill="none" stroke="${ghostColor}" stroke-width="2.8" />`;
+                        return;
+                    }
+                    return origGhost.apply(this, arguments);
+                };
+                wrappedGhost.__v55Compact = true;
+                window.renderGhostNote = wrappedGhost;
+            }
+        })();
+</script>
+<script>
+        (function initStabilitySequenceV56() {
+            if (typeof state !== 'undefined') {
+                state.stabilitySeqMode = state.stabilitySeqMode || 'diatonic';
+                state.stabilityLocalA4Hz = null;
+                state.messaDiVoceEnabled = false;
+            }
+
+            const seqSelect = document.getElementById('headerStabSeqSelect');
+            if (seqSelect) {
+                seqSelect.addEventListener('change', (e) => {
+                    if (typeof state !== 'undefined') state.stabilitySeqMode = e.target.value;
+                });
+            }
+
+            function getDiatonicPcsForKeySig() {
+                const ks = (typeof state !== 'undefined' && state.keySignature) ? state.keySignature : 0;
+                const majorRootPc = ((ks * 7) % 12 + 12) % 12;
+                return [0, 2, 4, 5, 7, 9, 11].map(iv => (majorRootPc + iv) % 12);
+            }
+
+            window.stepStabilitySequence = function(dir = 1) {
+                if (typeof state === 'undefined' || state.mode !== 'stability') return;
+                const mode = state.stabilitySeqMode || 'diatonic';
+                const currentMidi = state.stabilityNote ? state.stabilityNote.midi : 60;
+                let nextMidi = currentMidi;
+
+                if (mode === 'random') {
+                    const minM = Math.min(state.minMidi, state.maxMidi);
+                    const maxM = Math.max(state.minMidi, state.maxMidi);
+                    let pool = ALL_NOTES.filter(n => n.midi >= minM && n.midi <= maxM && state.enabledPitchClasses.has(n.pc));
+                    if (pool.length === 0) pool = ALL_NOTES.filter(n => n.midi >= minM && n.midi <= maxM);
+                    if (pool.length === 0) pool = [getNoteByMidi(60)];
+                    if (pool.length > 1) pool = pool.filter(n => n.midi !== currentMidi);
+                    nextMidi = pool[Math.floor(Math.random() * pool.length)].midi;
+                } else if (mode === 'chromatic') {
+                    nextMidi = Math.max(28, Math.min(91, currentMidi + (dir >= 0 ? 1 : -1)));
+                } else {
+                    // diatonic (grado conjunto)
+                    const diatonicPcs = new Set(getDiatonicPcsForKeySig());
+                    let cand = currentMidi + (dir >= 0 ? 1 : -1);
+                    while (cand >= 28 && cand <= 91 && !diatonicPcs.has(((cand % 12) + 12) % 12)) {
+                        cand += (dir >= 0 ? 1 : -1);
+                    }
+                    if (cand >= 28 && cand <= 91) nextMidi = cand;
+                }
+
+                // Update state directly without overwriting sequence anchor
+                const chosenNote = getNoteByMidi(nextMidi);
+                state.stabilityNote = chosenNote;
+                state.stabilityFixedMidi = 'random';
+                if (dom.stabilityFixedNoteSelect) dom.stabilityFixedNoteSelect.value = 'random';
+                state.stabilityGoalCompleted = false;
+                state.pitchHistory = [];
+                state.sustainStartTime = null;
+                state.currentSustainSec = 0;
+                state.bestSustainSec = 0;
+                if (state.isDroneActive && typeof updateDroneFrequency === 'function') {
+                    updateDroneFrequency(chosenNote.freq);
+                }
+                if (typeof playTone === 'function') {
+                    playTone(chosenNote.freq, 0.7, chosenNote.midi);
+                }
+                if (typeof updateTargetHeaderUI === 'function') updateTargetHeaderUI();
+                if (typeof renderStaff === 'function') renderStaff();
+                if (dom.feedbackBadge) {
+                    dom.feedbackBadge.textContent = t('holdNotePrompt').replace('{note}', chosenNote.labelFull);
+                    dom.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-all';
+                }
+                if (typeof window.generateStabilityNote === 'function' && window.generateStabilityNote.__v55AutoClef) {
+                    const curStep = getStepForNoteInCurrentClef(chosenNote);
+                    let desiredClef = null;
+                    if (chosenNote.midi <= 59 && state.clefType !== 'F') {
+                        desiredClef = { type: 'F', line: 4, shift: 0, clefId: 'bass' };
+                    } else if (chosenNote.midi >= 60 && state.clefType !== 'G' && (curStep < -6 || curStep > 14)) {
+                        desiredClef = { type: 'G', line: 2, shift: 0, clefId: 'treble' };
+                    } else if (curStep > 14 && state.clefType === 'F') {
+                        desiredClef = { type: 'G', line: 2, shift: 0, clefId: 'treble' };
+                    }
+                    if (desiredClef && (desiredClef.type !== state.clefType || desiredClef.line !== state.clefLine)) {
+                        state.clefType = desiredClef.type;
+                        state.clefLine = desiredClef.line;
+                        state.clefOctaveDisplayShift = desiredClef.shift;
+                        state.clef = desiredClef.clefId;
+                        if (dom.clefSelect) dom.clefSelect.value = desiredClef.clefId;
+                        if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+                        if (typeof renderStaff === 'function') renderStaff();
+                    }
+                }
+            };
+
+            // Override #nextStabilityNoteBtn click to step forward in the selected sequence
+            const nextBtn = document.getElementById('nextStabilityNoteBtn');
+            if (nextBtn) {
+                const cloned = nextBtn.cloneNode(true);
+                nextBtn.parentNode.replaceChild(cloned, nextBtn);
+                dom.nextStabilityNoteBtn = cloned;
+                cloned.addEventListener('click', () => window.stepStabilitySequence(1));
+            }
+
+            // Ensure #headerNextStabGroup visibility and placement sync with Stability mode
+            function syncStabHeaderGroup() {
+                const grp = document.getElementById('headerNextStabGroup');
+                const topActions = document.getElementById('stabTopActions');
+                const isStab = typeof state !== 'undefined' && state.mode === 'stability';
+                if (!grp) return;
+                grp.classList.toggle('hidden', !isStab);
+                grp.classList.toggle('flex', isStab);
+                if (isStab && topActions && grp.parentElement !== topActions) {
+                    topActions.appendChild(grp);
+                }
+            }
+
+            if (typeof window.switchMode === 'function' && !window.switchMode.__v56StabSeq) {
+                const prevSwitch = window.switchMode;
+                const wrapped = function() {
+                    const r = prevSwitch.apply(this, arguments);
+                    syncStabHeaderGroup();
+                    return r;
+                };
+                wrapped.__v56StabSeq = true;
+                window.switchMode = wrapped;
+            }
+            ['tabModeReading','tabModeScales','tabModeArpeggios','tabModeCreative','tabModeStability','tabModeRhythm'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', () => setTimeout(syncStabHeaderGroup, 35));
+            });
+
+            // Keyboard shortcuts: Ctrl+ArrowRight / Ctrl+ArrowLeft in Stability
+            window.addEventListener('keydown', (e) => {
+                if (e.target && e.target.tagName === 'INPUT') return;
+                if (typeof state !== 'undefined' && state.mode === 'stability' && e.ctrlKey && !e.repeat) {
+                    if (e.code === 'ArrowRight') {
+                        e.preventDefault();
+                        window.stepStabilitySequence(1);
+                    } else if (e.code === 'ArrowLeft') {
+                        e.preventDefault();
+                        window.stepStabilitySequence(-1);
+                    }
+                }
+            });
+
+            setTimeout(syncStabHeaderGroup, 60);
+        })();
+</script>
+<script>
+        (function initStabilityClefPopoverAndTonicReallocV58() {
+            function getTonicMidiInStaffForKeySig(ks, clefType, clefLine) {
+                const majorRootPc = (((ks || 0) * 7) % 12 + 12) % 12;
+                const clefLineStep = ((clefLine || 2) - 1) * 2;
+                const refStepFromC4 = clefType === 'G' ? 4 : (clefType === 'F' ? -4 : 0);
+                const c4StepFromBottomLine = clefLineStep - refStepFromC4;
+
+                const savedType = state.clefType;
+                const savedLine = state.clefLine;
+                const savedShift = state.clefOctaveDisplayShift;
+                state.clefType = clefType;
+                state.clefLine = clefLine;
+                state.clefOctaveDisplayShift = 0;
+
+                // Candidate octaves for the tonic MIDI
+                const candidates = [36, 48, 60, 72].map(base => base + majorRootPc).filter(m => m >= 28 && m <= 91);
+                let bestMidi = candidates.length ? candidates[0] : (60 + majorRootPc);
+                let bestDist = Infinity;
+                for (const m of candidates) {
+                    const n = buildNoteObject(m);
+                    const s = getStepForNoteInCurrentClef(n);
+                    const dist = Math.abs(s - 4);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestMidi = m;
+                    }
+                }
+
+                state.clefType = savedType;
+                state.clefLine = savedLine;
+                state.clefOctaveDisplayShift = savedShift;
+                return bestMidi;
+            }
+
+            function reallocateStabilityNoteIfOutOfRange() {
+                if (typeof state === 'undefined' || state.mode !== 'stability' || !state.stabilityNote) return;
+                const step = getStepForNoteInCurrentClef(state.stabilityNote);
+                if (step < -6 || step > 14) {
+                    const tonicMidi = getTonicMidiInStaffForKeySig(
+                        state.keySignature || 0,
+                        state.clefType,
+                        state.clefLine
+                    );
+                    const useFlats = (state.keySignature || 0) < 0;
+                    let noteObj = (state.keySignature || 0) !== 0
+                        ? buildNoteObjectWithSpelling(tonicMidi, useFlats)
+                        : getNoteByMidi(tonicMidi);
+                    if (state.stabilityLocalA4Hz) {
+                        noteObj = { ...noteObj, freq: state.stabilityLocalA4Hz * Math.pow(2, (noteObj.midi - 69) / 12) };
+                    }
+                    state.stabilityNote = noteObj;
+                    state.stabilityFixedMidi = 'random';
+                    if (dom.stabilityFixedNoteSelect) dom.stabilityFixedNoteSelect.value = 'random';
+                    state.stabilityGoalCompleted = false;
+                    state.pitchHistory = [];
+                    state.sustainStartTime = null;
+                    state.currentSustainSec = 0;
+                    state.bestSustainSec = 0;
+                    if (state.isDroneActive && typeof updateDroneFrequency === 'function') {
+                        updateDroneFrequency(noteObj.freq);
+                    }
+                    if (typeof updateTargetHeaderUI === 'function') updateTargetHeaderUI();
+                    if (dom.feedbackBadge) {
+                        dom.feedbackBadge.textContent = t('holdNotePrompt').replace('{note}', noteObj.labelFull);
+                        dom.feedbackBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-all';
+                    }
+                }
+            }
+
+            document.querySelectorAll('.clef-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setTimeout(() => {
+                        reallocateStabilityNoteIfOutOfRange();
+                        if (typeof renderStaff === 'function') renderStaff();
+                    }, 0);
+                });
+            });
+
+            if (dom.clefLineSelect) {
+                dom.clefLineSelect.addEventListener('change', () => {
+                    setTimeout(() => {
+                        reallocateStabilityNoteIfOutOfRange();
+                        if (typeof renderStaff === 'function') renderStaff();
+                    }, 0);
+                });
+            }
+
+            if (dom.keySigSelect) {
+                dom.keySigSelect.addEventListener('change', () => {
+                    setTimeout(() => {
+                        reallocateStabilityNoteIfOutOfRange();
+                        if (typeof renderStaff === 'function') renderStaff();
+                    }, 0);
+                });
+            }
+
+            if (dom.clefSelect) {
+                dom.clefSelect.addEventListener('change', () => {
+                    setTimeout(() => {
+                        reallocateStabilityNoteIfOutOfRange();
+                        if (typeof renderStaff === 'function') renderStaff();
+                    }, 0);
+                });
+            }
+        })();
+</script>
+<script>
+        (function isolateStabilityPopoverV59() {
+            const popover = document.getElementById('clefQuickPopover');
+            if (!popover) return;
+
+            let stabSnapshot = null;
+            let otherSnapshot = null;
+            let popoverHomeParent = popover.parentElement;
+            let popoverHomeNext = popover.nextSibling;
+
+            function snapNotation() {
+                return {
+                    clef: state.clef,
+                    clefType: state.clefType,
+                    clefLine: state.clefLine,
+                    clefOctaveDisplayShift: state.clefOctaveDisplayShift || 0,
+                    keySignature: state.keySignature || 0
+                };
+            }
+
+            function restoreNotation(snap, reRender = true) {
+                if (!snap) return;
+                state.clef = snap.clef;
+                state.clefType = snap.clefType;
+                state.clefLine = snap.clefLine;
+                state.clefOctaveDisplayShift = snap.clefOctaveDisplayShift || 0;
+                state.keySignature = snap.keySignature || 0;
+                if (dom.clefSelect && snap.clef) dom.clefSelect.value = snap.clef;
+                if (dom.keySigSelect) dom.keySigSelect.value = String(state.keySignature);
+                if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+                if (reRender && typeof renderStaff === 'function') renderStaff();
+            }
+
+            function placePopoverForMode() {
+                const isStab = state.mode === 'stability';
+                if (isStab) {
+                    if (popover.parentElement !== document.body) {
+                        document.body.appendChild(popover);
+                    }
+                    popover.style.position = 'fixed';
+                    popover.style.left = '50%';
+                    popover.style.top = '50%';
+                    popover.style.right = 'auto';
+                    popover.style.transform = 'translate(-50%, -50%)';
+                    popover.style.zIndex = '90';
+                    popover.style.width = 'min(92vw, 20rem)';
+                    popover.style.maxHeight = '80vh';
+                } else {
+                    if (popoverHomeParent && popover.parentElement !== popoverHomeParent) {
+                        popoverHomeParent.insertBefore(popover, popoverHomeNext);
+                    }
+                    popover.style.position = '';
+                    popover.style.left = '';
+                    popover.style.top = '';
+                    popover.style.right = '';
+                    popover.style.transform = '';
+                    popover.style.zIndex = '';
+                    popover.style.width = '';
+                    popover.style.maxHeight = '';
+                }
+            }
+
+            // Intercept clef/line/keySig controls while in Stability so edits stay isolated
+            const origApplyKs = window.applyKeySignatureChange;
+            if (typeof origApplyKs === 'function' && !origApplyKs.__v59Iso) {
+                const wrappedKs = function(ks) {
+                    if (state.mode === 'stability') {
+                        state.keySignature = ks;
+                        stabSnapshot = snapNotation();
+                        if (dom.keySigSelect) dom.keySigSelect.value = String(ks);
+                        if (typeof renderKeySignatureSymbols === 'function') renderKeySignatureSymbols();
+                        if (typeof renderStaff === 'function') renderStaff();
+                        return;
+                    }
+                    const res = origApplyKs.apply(this, arguments);
+                    otherSnapshot = snapNotation();
+                    return res;
+                };
+                wrappedKs.__v59Iso = true;
+                window.applyKeySignatureChange = wrappedKs;
+            }
+
+            // Keep Stability snapshot updated when clef type or line changes in Stability
+            function hookStabilityClefEdits() {
+                document.querySelectorAll('.clef-type-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (state.mode === 'stability') {
+                            stabSnapshot = snapNotation();
+                        } else {
+                            otherSnapshot = snapNotation();
+                        }
+                    });
+                });
+                if (dom.clefLineSelect) {
+                    dom.clefLineSelect.addEventListener('change', () => {
+                        if (state.mode === 'stability') {
+                            stabSnapshot = snapNotation();
+                        } else {
+                            otherSnapshot = snapNotation();
+                        }
+                    });
+                }
+            }
+            hookStabilityClefEdits();
+
+            // Wrap switchMode to isolate Stability vs other sections and portal popover safely
+            if (typeof window.switchMode === 'function' && !window.switchMode.__v59Iso) {
+                const prevSwitch = window.switchMode;
+                const wrappedSwitch = function(newMode) {
+                    const prevMode = state.mode;
+                    popover.classList.add('hidden');
+                    if (prevMode === 'stability' && newMode !== 'stability') {
+                        stabSnapshot = snapNotation();
+                        if (otherSnapshot) restoreNotation(otherSnapshot, false);
+                    } else if (prevMode !== 'stability' && newMode === 'stability') {
+                        otherSnapshot = snapNotation();
+                        if (stabSnapshot) restoreNotation(stabSnapshot, false);
+                    }
+                    const res = prevSwitch.apply(this, arguments);
+                    placePopoverForMode();
+                    return res;
+                };
+                wrappedSwitch.__v59Iso = true;
+                window.switchMode = wrappedSwitch;
+            }
+
+            // Also ensure #stabClefHitArea opens popover in fixed centered mode when in Stability
+            document.addEventListener('click', (e) => {
+                const hit = e.target && e.target.closest && e.target.closest('#stabClefHitArea');
+                if (hit && state.mode === 'stability') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    placePopoverForMode();
+                    if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+                    popover.classList.toggle('hidden');
+                }
+            }, true);
+
+            // Initialize snapshots
+            otherSnapshot = snapNotation();
+            stabSnapshot = snapNotation();
+            placePopoverForMode();
+        })();
+</script>
+<script>
+        (function fixLayoutAndRhythmTapV60() {
+            const staffCard = document.getElementById('staffCard');
+            const leftCol = staffCard ? staffCard.parentElement : null;
+            const leftColNext = staffCard ? staffCard.nextSibling : null;
+
+            function restoreStaffCardToHome() {
+                if (!staffCard || !leftCol) return;
+                if (staffCard.parentElement !== leftCol) {
+                    leftCol.insertBefore(staffCard, leftColNext);
+                }
+                // Clear any inline styles that could break grid placement
+                staffCard.style.order = '';
+                staffCard.style.width = '';
+                staffCard.style.height = '';
+            }
+
+            function syncModeClassesAndGroups(mode) {
+                const isStab = mode === 'stability';
+                const isRhy = mode === 'rhythm';
+                document.body.classList.toggle('mode-stability', isStab);
+
+                if (!isStab) {
+                    restoreStaffCardToHome();
+                }
+
+                const rhyGrp = document.getElementById('headerRhythmQuickGroup');
+                if (rhyGrp) {
+                    rhyGrp.classList.toggle('hidden', !isRhy);
+                    rhyGrp.classList.toggle('flex', isRhy);
+                }
+            }
+
+            // Wire top Rhythm quick buttons
+            const hdrNewBtn = document.getElementById('headerRhythmNewBtn');
+            if (hdrNewBtn) {
+                hdrNewBtn.addEventListener('click', () => {
+                    if (typeof generateRhythmPattern === 'function') generateRhythmPattern();
+                });
+            }
+            const hdrTapBtn = document.getElementById('headerRhythmTapBtn');
+            if (hdrTapBtn) {
+                const fireTap = (e) => {
+                    if (e) { e.preventDefault(); e.stopPropagation(); }
+                    if (typeof handleRhythmTap === 'function') handleRhythmTap();
+                };
+                hdrTapBtn.addEventListener('mousedown', fireTap);
+                hdrTapBtn.addEventListener('touchstart', fireTap, { passive: false });
+            }
+
+            // Restore tap directly inside the Rhythm staff SVG (#staffSvg)
+            const staffSvg = document.getElementById('staffSvg');
+            if (staffSvg && !staffSvg.dataset.rhythmTapBound) {
+                staffSvg.dataset.rhythmTapBound = '1';
+                const onStaffRhythmTap = (e) => {
+                    if (typeof state === 'undefined' || state.mode !== 'rhythm') return;
+                    if (e.target && e.target.closest && e.target.closest('#clefQuickPopover')) return;
+                    if (e.type === 'touchstart') e.preventDefault();
+                    if (typeof handleRhythmTap === 'function') handleRhythmTap();
+                };
+                staffSvg.addEventListener('mousedown', onStaffRhythmTap);
+                staffSvg.addEventListener('touchstart', onStaffRhythmTap, { passive: false });
+            }
+
+            // Hook switchMode to always keep body.mode-stability, #staffCard home, and #headerRhythmQuickGroup in sync
+            if (typeof window.switchMode === 'function' && !window.switchMode.__v60LayoutRhythm) {
+                const prevSwitch = window.switchMode;
+                const wrapped = function(newMode) {
+                    const res = prevSwitch.apply(this, arguments);
+                    syncModeClassesAndGroups(newMode);
+                    return res;
+                };
+                wrapped.__v60LayoutRhythm = true;
+                window.switchMode = wrapped;
+            }
+
+            ['tabModeReading','tabModeScales','tabModeArpeggios','tabModeCreative','tabModeStability','tabModeRhythm'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', () => setTimeout(() => {
+                    if (typeof state !== 'undefined') syncModeClassesAndGroups(state.mode);
+                }, 40));
+            });
+
+            if (typeof state !== 'undefined') syncModeClassesAndGroups(state.mode);
+        })();
+</script>
+
+<script>
+(function isolateClefAndOctavesV68() {
+    if (typeof state === 'undefined' || typeof window.switchMode !== 'function') return;
+    if (window.__v68ClefGuard) return;
+    window.__v68ClefGuard = true;
+
+    const modeNotationCache = {
+        stability: null,
+        other: null
+    };
+
+    function takeSnapshot() {
+        return {
+            clef: state.clef,
+            clefType: state.clefType,
+            clefLine: state.clefLine,
+            clefOctaveDisplayShift: state.clefOctaveDisplayShift || 0,
+            keySignature: state.keySignature || 0,
+            minMidi: state.minMidi,
+            maxMidi: state.maxMidi,
+            scaleRootMidi: state.scaleRootMidi,
+            scaleOctaveShift: state.scaleOctaveShift || 0,
+            arpOctaveShift: state.arpOctaveShift || 0
+        };
+    }
+
+    function applySnapshot(snap, isStabTarget) {
+        if (!snap) return;
+        state.clef = snap.clef;
+        state.clefType = snap.clefType;
+        state.clefLine = snap.clefLine;
+        state.clefOctaveDisplayShift = snap.clefOctaveDisplayShift || 0;
+        state.keySignature = snap.keySignature || 0;
+        if (!isStabTarget) {
+            state.minMidi = snap.minMidi;
+            state.maxMidi = snap.maxMidi;
+            state.scaleRootMidi = snap.scaleRootMidi;
+            state.scaleOctaveShift = snap.scaleOctaveShift || 0;
+            state.arpOctaveShift = snap.arpOctaveShift || 0;
+            if (dom.minRangeSelect) dom.minRangeSelect.value = String(state.minMidi);
+            if (dom.maxRangeSelect) dom.maxRangeSelect.value = String(state.maxMidi);
+            if (dom.scaleOctaveShiftSelect) dom.scaleOctaveShiftSelect.value = String(state.scaleOctaveShift);
+            if (dom.arpOctaveShiftSelect) dom.arpOctaveShiftSelect.value = String(state.arpOctaveShift);
+        }
+        if (dom.clefSelect && snap.clef) dom.clefSelect.value = snap.clef;
+        if (dom.keySigSelect) dom.keySigSelect.value = String(state.keySignature);
+        if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+    }
+
+    modeNotationCache.other = takeSnapshot();
+    modeNotationCache.stability = takeSnapshot();
+
+    const prevSwitch = window.switchMode;
+    window.switchMode = function(newMode) {
+        const prevMode = state.mode;
+        if (prevMode === 'stability') {
+            modeNotationCache.stability = takeSnapshot();
+        } else {
+            modeNotationCache.other = takeSnapshot();
+        }
+
+        if (newMode === 'stability' && modeNotationCache.stability) {
+            applySnapshot(modeNotationCache.stability, true);
+        } else if (newMode !== 'stability' && modeNotationCache.other) {
+            applySnapshot(modeNotationCache.other, false);
+        }
+
+        const res = prevSwitch.apply(this, arguments);
+
+        if (newMode === 'stability') {
+            modeNotationCache.stability = takeSnapshot();
+        } else {
+            modeNotationCache.other = takeSnapshot();
+        }
+        return res;
+    };
+})();
+</script>
+
+
+<script>
+(function strictClefIsolationV69() {
+    if (typeof state === 'undefined' || window.__v69StrictClef) return;
+    window.__v69StrictClef = true;
+
+    let otherClef = {
+        clef: state.clef,
+        clefType: state.clefType,
+        clefLine: state.clefLine,
+        clefOctaveDisplayShift: state.clefOctaveDisplayShift || 0
+    };
+    let stabClef = { ...otherClef };
+
+    function saveCurrentClef() {
+        const snap = {
+            clef: state.clef,
+            clefType: state.clefType,
+            clefLine: state.clefLine,
+            clefOctaveDisplayShift: state.clefOctaveDisplayShift || 0
+        };
+        if (state.mode === 'stability') stabClef = snap;
+        else otherClef = snap;
+    }
+
+    function applyClef(snap) {
+        if (!snap) return;
+        state.clef = snap.clef;
+        state.clefType = snap.clefType;
+        state.clefLine = snap.clefLine;
+        state.clefOctaveDisplayShift = snap.clefOctaveDisplayShift || 0;
+        if (dom.clefSelect && snap.clef) dom.clefSelect.value = snap.clef;
+        if (typeof syncClefControlsUI === 'function') syncClefControlsUI();
+    }
+
+    document.querySelectorAll('.clef-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(saveCurrentClef, 0));
+    });
+    if (dom.clefLineSelect) {
+        dom.clefLineSelect.addEventListener('change', () => setTimeout(saveCurrentClef, 0));
+    }
+    if (dom.clefSelect) {
+        dom.clefSelect.addEventListener('change', () => setTimeout(saveCurrentClef, 0));
+    }
+
+    if (typeof window.switchMode === 'function') {
+        const prev = window.switchMode;
+        window.switchMode = function(newMode) {
+            const prevMode = state.mode;
+            saveCurrentClef();
+            if (prevMode === 'stability' && newMode !== 'stability') {
+                applyClef(otherClef);
+            } else if (prevMode !== 'stability' && newMode === 'stability') {
+                applyClef(stabClef);
+            }
+            const res = prev.apply(this, arguments);
+            if (newMode === 'stability') applyClef(stabClef);
+            else applyClef(otherClef);
+            return res;
+        };
+    }
+})();
+</script>
+
 </body>
 </html>
